@@ -31,7 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.onell.botso.domain.model.Grade
-import com.onell.botso.ui.components.dialogs.ConfirmDeleteDialog
+import com.onell.botso.ui.components.common.BotsoConfirmDeleteDialog
 import com.onell.botso.ui.theme.BotsoTheme
 import com.onell.botso.ui.theme.LocalBotsoColors
 import java.util.Locale
@@ -152,7 +152,7 @@ fun GradeItem(
     }
 
     if (showDeleteDialog) {
-        ConfirmDeleteDialog(
+        BotsoConfirmDeleteDialog(
             title = "Eliminar nota",
             message = "¿Seguro que quieres eliminar \"${grade.name}\"? Esta acción no se puede deshacer.",
             onConfirm = {

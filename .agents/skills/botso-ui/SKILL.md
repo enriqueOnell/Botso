@@ -70,7 +70,7 @@ Estas son las parejas reales que producen la armonía actual. Úsalas como punto
 | Materia / promedio | `tertiaryContainer` | Nombre `tertiary`; promedio `onPassContainer` si aprueba, `error` si no | `CourseGradeItem` |
 | Estado vacío | `primaryContainer` | Título `onSurface`; subtítulo `onSurfaceVariant`; tile del icono `secondary` | `SectionEmptyState` |
 | Aprobado | `passContainer` (`LocalBotsoColors`) | `onPassContainer` | `CourseGradeItem`, `CourseSummarySectionCard`, `GradeItem` |
-| Reprobado / destructivo | `errorContainer` / `error` | `onErrorContainer` / `onError` | `CourseGradeItem`, `ConfirmDeleteDialog` |
+| Reprobado / destructivo | `errorContainer` / `error` | `onErrorContainer` / `onError` | `CourseGradeItem`, `BotsoConfirmDeleteDialog` |
 
 ### 1.3 Reglas de combinación
 
@@ -105,7 +105,7 @@ Estas son las parejas reales que producen la armonía actual. Úsalas como punto
 | `MaterialTheme.shapes.extraSmall` | 12 dp | Badges, chips compactos, etiquetas |
 | `MaterialTheme.shapes.small` | 16 dp | Campos de formulario, filas internas, píldoras |
 | `MaterialTheme.shapes.medium` | 24 dp | Diálogos, selectores, envolturas de sección |
-| `MaterialTheme.shapes.large` | 32 dp | Tarjetas de sección y tarjetas internas del Dashboard |
+| `MaterialTheme.shapes.large` | 32 dp | Tarjetas de sección, tarjetas internas del Dashboard y hojas inferiores (`BotsoBottomSheet`) |
 | `MaterialTheme.shapes.extraLarge` | 40 dp | Tarjetas destacadas, estados vacíos, banners |
 | `HeroShape` | 48 dp | Solo héroe principal o bienvenida |
 | `FabShape` | 30 dp | Solo FAB con geometría propia |
@@ -121,7 +121,7 @@ Mapeo observado en el Dashboard:
 - Tarjeta de materia y de tarea prioritaria: `shapes.large` / `shapes.extraLarge`.
 - Estado vacío: `shapes.extraLarge`; tile del icono: `shapes.medium`.
 - Badge de materia en tarea: `shapes.extraSmall`.
-- Diálogo: `shapes.medium` (como en `ConfirmDeleteDialog`).
+- Diálogo: `shapes.medium` (como en `BotsoConfirmDeleteDialog`).
 
 Solo se permite un valor en `.dp` cuando:
 
@@ -157,6 +157,18 @@ Cuándo usarlas:
 - Fondos decorativos, tiles de icono, badges y máscaras de carrusel.
 - No reemplaces la forma base de una tarjeta de contenido por una forma orgánica: la tarjeta debe seguir `MaterialTheme.shapes.*` para mantener la alineación entre secciones.
 - Si una forma orgánica recorta contenido dentro de un carrusel, aplica `Modifier.maskClip(MaterialTheme.shapes.large)` al item, como en `TodayClassSectionCard` y `CourseGradeSectionCard`.
+
+### 2.4 Hojas inferiores y confirmaciones destructivas
+
+Todas las hojas de Botso comparten `BotsoBottomSheet` (`ui/components/common/`). No crees un `ModalBottomSheet` suelto si el caso encaja en este patrón:
+
+- `DragHandle` por defecto con color `onSurfaceVariant.copy(alpha = 0.4f)`.
+- Encabezado con tile `primaryContainer` (`shapes.medium`) y título `headlineSmall`.
+- Cuerpo desplazable con `verticalScroll` + `imePadding()`; la barra de acciones queda fija.
+- Acciones: `OutlinedButton` para `Cancelar` y `Button` para la acción principal, ambas con `shapes.medium`.
+- Contenedor `surfaceContainerLow` y forma `shapes.large`.
+
+Para borrados usa `BotsoConfirmDeleteDialog` (`ui/components/common/`): ícono `errorContainer` / `onErrorContainer`, botón de confirmar `error` / `onError`, título `headlineSmall` y mensaje `bodyMedium`. Nunca borres directamente desde un callback de UI: abre la confirmación y ejecuta la acción solo en `onConfirm`.
 
 ---
 

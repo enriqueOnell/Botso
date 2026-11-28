@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -18,7 +17,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +27,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.onell.botso.domain.model.Grade
 import com.onell.botso.ui.components.grades.CourseSummarySectionCard
+import com.onell.botso.ui.components.grades.GradeEditorBottomSheet
 import com.onell.botso.ui.components.grades.GradeEditorSectionCard
 import com.onell.botso.ui.components.grades.GradesSectionCard
 import com.onell.botso.ui.components.grades.previewCourseWithGrades
@@ -37,7 +36,6 @@ import com.onell.botso.ui.theme.BotsoTheme
 import com.onell.botso.ui.uistate.CourseGradesUiState
 import com.onell.botso.ui.viewmodel.CourseGradesViewModel
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
 
 /**
  * Pantalla de Notas de un curso.
@@ -130,12 +128,10 @@ fun CourseGradesContent(
             val evaluatedPercent = remember(allGrades) {
                 (allGrades.sumOf { it.weight } * 100).roundToInt().coerceIn(0, 100)
             }
-            val listState = rememberLazyListState()
-            val scope = rememberCoroutineScope()
-            var activeField by remember { mutableStateOf("formativa") }
+            var showGradeEditor by remember { mutableStateOf(false) }
+            var editorInitialField by remember { mutableStateOf("formativa") }
 
             LazyColumn(
-                state = listState,
                 modifier = modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
@@ -162,13 +158,13 @@ fun CourseGradesContent(
                         hasAnyGrades = allGrades.isNotEmpty(),
                         onTermSelected = onTermSelected,
                         onEditGrade = { grade ->
-                            activeField = if (grade.name.contains("Cognitiva")) {
+                            editorInitialField = if (grade.name.contains("Cognitiva")) {
                                 "cognitiva"
                             } else {
                                 "formativa"
                             }
                             onEditGrade(grade)
-                            scope.launch { listState.animateScrollToItem(2) }
+                            showGradeEditor = true
                         },
                         onDeleteGrade = onDeleteGrade
                     )
@@ -179,13 +175,28 @@ fun CourseGradesContent(
                         termId = uiState.currentTermId,
                         formativa = uiState.stagedFormativa,
                         cognitiva = uiState.stagedCognitiva,
-                        onFormativaChange = onFormativaChange,
-                        onCognitivaChange = onCognitivaChange,
-                        onSave = onSave,
-                        activeField = activeField,
-                        onActiveFieldChange = { activeField = it }
+                        onOpenEditor = {
+                            editorInitialField = "formativa"
+                            showGradeEditor = true
+                        }
                     )
                 }
+            }
+
+            if (showGradeEditor) {
+                GradeEditorBottomSheet(
+                    termId = uiState.currentTermId,
+                    formativa = uiState.stagedFormativa,
+                    cognitiva = uiState.stagedCognitiva,
+                    onFormativaChange = onFormativaChange,
+                    onCognitivaChange = onCognitivaChange,
+                    onSave = {
+                        onSave()
+                        showGradeEditor = false
+                    },
+                    onDismiss = { showGradeEditor = false },
+                    initialField = editorInitialField
+                )
             }
         }
     }

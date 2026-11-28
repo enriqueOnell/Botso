@@ -55,10 +55,10 @@ import com.onell.botso.domain.model.CourseWithSession
 import com.onell.botso.domain.model.Semester
 import com.onell.botso.domain.model.Task
 import com.onell.botso.domain.model.TaskStatus
+import com.onell.botso.ui.components.common.BotsoConfirmDeleteDialog
 import com.onell.botso.ui.components.dialogs.AddEditCourseDialog
 import com.onell.botso.ui.components.dialogs.AddEditSemesterDialog
 import com.onell.botso.ui.components.dialogs.AddEditTaskDialog
-import com.onell.botso.ui.components.dialogs.ConfirmDeleteDialog
 import com.onell.botso.ui.screens.CourseGradesScreen
 import com.onell.botso.ui.screens.DashboardScreen
 import com.onell.botso.ui.screens.SemestersScreen
@@ -453,9 +453,9 @@ fun BotsoMainApp(
         }
 
         courseToDelete?.let { course ->
-            ConfirmDeleteDialog(
-                title = "Eliminar Curso",
-                message = "¿Estás seguro de que deseas eliminar el curso '${course.name}'?",
+            BotsoConfirmDeleteDialog(
+                title = "Eliminar materia",
+                message = "¿Seguro que quieres eliminar \"${course.name}\"? Esta acción no se puede deshacer.",
                 onConfirm = {
                     semesterViewModel.deleteCourse(course)
                     courseToDelete = null
@@ -465,9 +465,9 @@ fun BotsoMainApp(
         }
 
         semesterToDelete?.let { semester ->
-            ConfirmDeleteDialog(
-                title = "Eliminar Semestre",
-                message = "¿Estás seguro de que deseas eliminar el semestre '${semester.name}'?",
+            BotsoConfirmDeleteDialog(
+                title = "Eliminar semestre",
+                message = "¿Seguro que quieres eliminar \"${semester.name}\"? Esta acción no se puede deshacer.",
                 onConfirm = {
                     semesterViewModel.deleteSemester(semester)
                     semesterToDelete = null

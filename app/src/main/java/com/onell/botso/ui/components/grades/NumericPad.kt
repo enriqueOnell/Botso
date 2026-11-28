@@ -28,13 +28,18 @@ import com.onell.botso.ui.theme.BotsoTheme
 
 /**
  * Teclado numérico de 0-9 con acciones de guardar y borrar.
+ *
+ * `showSaveAction` permite reutilizarlo dentro de una hoja inferior que ya tiene
+ * su propia barra de acciones (`BotsoBottomSheet`); en ese caso solo se muestran
+ * los dígitos y el borrado.
  */
 @Composable
 fun NumericPad(
     onNumberClick: (String) -> Unit,
     onDeleteClick: () -> Unit,
-    onSaveClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onSaveClick: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    showSaveAction: Boolean = true,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -71,29 +76,31 @@ fun NumericPad(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Button(
-                onClick = onSaveClick,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(54.dp),
-                shapes = ButtonDefaults.shapes(),
-                contentPadding = PaddingValues(horizontal = 8.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Save,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = "Guardar",
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1
-                )
+            if (showSaveAction) {
+                Button(
+                    onClick = onSaveClick,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(54.dp),
+                    shapes = ButtonDefaults.shapes(),
+                    contentPadding = PaddingValues(horizontal = 8.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Save,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Guardar",
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1
+                    )
+                }
             }
 
             PadButton(text = "0", modifier = Modifier.weight(1f)) { onNumberClick("0") }

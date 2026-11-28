@@ -1,52 +1,48 @@
 package com.onell.botso.ui.components.dialogs
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarToday
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
 import com.onell.botso.domain.model.Semester
+import com.onell.botso.ui.components.common.BotsoBottomSheet
+import com.onell.botso.ui.theme.BotsoTheme
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.UUID
-import kotlinx.coroutines.launch
 
 /**
  * Hoja inferior para crear o editar un semestre con fechas de inicio y fin.
+ *
+ * La construcción del `Semester` y sus valores por defecto se conservan tal cual;
+ * solo cambia la presentación, que ahora usa la estructura unificada
+ * `BotsoBottomSheet` (encabezado, cuerpo desplazable y barra de acciones).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditSemesterDialog(
     onDismiss: () -> Unit,
-    onConfirm: (Semester) -> Unit, // ¡FIRMA CORREGIDA! Exige el modelo puro
+    onConfirm: (Semester) -> Unit,
     modifier: Modifier = Modifier,
     semester: Semester? = null
 ) {
@@ -61,131 +57,171 @@ fun AddEditSemesterDialog(
     var showStartDatePicker by remember { mutableStateOf(false) }
     var showEndDatePicker by remember { mutableStateOf(false) }
 
-    val sheetState = rememberBottomSheetState(
-        initialValue = SheetValue.Hidden,
-        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
-    )
-    val scope = rememberCoroutineScope()
+    val isNewSemester = semester == null
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        modifier = modifier,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
-                .padding(top = 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                text = if (semester == null) "Nuevo Semestre" else "Editar Semestre",
-                style = MaterialTheme.typography.titleLarge
-            )
+    BotsoBottomSheet(
+        title = if (isNewSemester) "Nuevo semestre" else "Editar semestre",
+        subtitle = "Define el periodo académico y sus fechas.",
+        icon = Icons.Rounded.School,
+        onDismiss = onDismiss,
+        onConfirm = {
+            if (name.isNotBlank()) {
+                val startMillis = startDatePickerState.selectedDateMillis ?: System.currentTimeMillis()
+                val finalStartDate = Instant.ofEpochMilli(startMillis).atZone(ZoneId.of("UTC")).toLocalDate()
 
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("Nombre del Semestre") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp)
-            )
+                val endMillis = endDatePickerState.selectedDateMillis ?: System.currentTimeMillis()
+                val finalEndDate = Instant.ofEpochMilli(endMillis).atZone(ZoneId.of("UTC")).toLocalDate()
 
-            OutlinedTextField(
-                value = startDatePickerState.selectedDateMillis?.let { millis ->
-                    Instant.ofEpochMilli(millis)
-                        .atZone(ZoneId.of("UTC"))
-                        .toLocalDate()
-                        .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-                } ?: "",
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Fecha Inicio") },
-                trailingIcon = {
-                    IconButton(onClick = { showStartDatePicker = true }) {
-                        Icon(Icons.Rounded.CalendarToday, contentDescription = "Seleccionar fecha")
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp)
-            )
+                val resultSemester = Semester(
+                    id = semester?.id ?: UUID.randomUUID().toString(),
+                    name = name,
+                    startDate = finalStartDate,
+                    endDate = finalEndDate,
+                    isActive = semester?.isActive ?: true
+                )
 
-            OutlinedTextField(
-                value = endDatePickerState.selectedDateMillis?.let { millis ->
-                    Instant.ofEpochMilli(millis)
-                        .atZone(ZoneId.of("UTC"))
-                        .toLocalDate()
-                        .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-                } ?: "",
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Fecha Fin") },
-                trailingIcon = {
-                    IconButton(onClick = { showEndDatePicker = true }) {
-                        Icon(Icons.Rounded.CalendarToday, contentDescription = "Seleccionar fecha")
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                TextButton(
-                    onClick = {
-                        scope.launch { sheetState.hide() }.invokeOnCompletion {
-                            if (!sheetState.isVisible) onDismiss()
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(24.dp)
-                ) {
-                    Text("Cancelar")
-                }
-
-                Button(
-                    onClick = {
-                        if (name.isNotBlank()) {
-                            val startMillis = startDatePickerState.selectedDateMillis ?: System.currentTimeMillis()
-                            val finalStartDate = Instant.ofEpochMilli(startMillis).atZone(ZoneId.of("UTC")).toLocalDate()
-
-                            val endMillis = endDatePickerState.selectedDateMillis ?: System.currentTimeMillis()
-                            val finalEndDate = Instant.ofEpochMilli(endMillis).atZone(ZoneId.of("UTC")).toLocalDate()
-
-                            val resultSemester = Semester(
-                                id = semester?.id ?: UUID.randomUUID().toString(),
-                                name = name,
-                                startDate = finalStartDate,
-                                endDate = finalEndDate,
-                                isActive = semester?.isActive ?: true
-                            )
-
-                            onConfirm(resultSemester) // ¡AQUÍ ENTREGAMOS EL OBJETO!
-                        }
-                    },
-                    enabled = name.isNotBlank(),
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(24.dp)
-                ) {
-                    Text(if (semester == null) "Crear" else "Guardar")
-                }
+                onConfirm(resultSemester)
             }
-        }
+        },
+        confirmLabel = if (isNewSemester) "Crear" else "Guardar",
+        confirmEnabled = name.isNotBlank(),
+        modifier = modifier
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            label = { Text("Nombre del semestre") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.small,
+            singleLine = true
+        )
+
+        OutlinedTextField(
+            value = startDatePickerState.selectedDateMillis?.let { millis ->
+                Instant.ofEpochMilli(millis)
+                    .atZone(ZoneId.of("UTC"))
+                    .toLocalDate()
+                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+            } ?: "",
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Fecha inicio") },
+            trailingIcon = {
+                IconButton(onClick = { showStartDatePicker = true }) {
+                    Icon(Icons.Rounded.CalendarToday, contentDescription = "Seleccionar fecha de inicio")
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.small
+        )
+
+        OutlinedTextField(
+            value = endDatePickerState.selectedDateMillis?.let { millis ->
+                Instant.ofEpochMilli(millis)
+                    .atZone(ZoneId.of("UTC"))
+                    .toLocalDate()
+                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+            } ?: "",
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Fecha fin") },
+            trailingIcon = {
+                IconButton(onClick = { showEndDatePicker = true }) {
+                    Icon(Icons.Rounded.CalendarToday, contentDescription = "Seleccionar fecha de fin")
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.small
+        )
     }
 
     if (showStartDatePicker) {
-        DatePickerDialog(onDismissRequest = { showStartDatePicker = false }, confirmButton = { TextButton(onClick = { showStartDatePicker = false }) { Text("OK") } }) {
+        DatePickerDialog(
+            onDismissRequest = { showStartDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = { showStartDatePicker = false },
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showStartDatePicker = false },
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Text("Cancelar")
+                }
+            },
+            shape = MaterialTheme.shapes.medium
+        ) {
             DatePicker(state = startDatePickerState)
         }
     }
     if (showEndDatePicker) {
-        DatePickerDialog(onDismissRequest = { showEndDatePicker = false }, confirmButton = { TextButton(onClick = { showEndDatePicker = false }) { Text("OK") } }) {
+        DatePickerDialog(
+            onDismissRequest = { showEndDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = { showEndDatePicker = false },
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showEndDatePicker = false },
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Text("Cancelar")
+                }
+            },
+            shape = MaterialTheme.shapes.medium
+        ) {
             DatePicker(state = endDatePickerState)
         }
+    }
+}
+
+@Preview(name = "AddEditSemester Light", showBackground = true, heightDp = 720)
+@Preview(
+    name = "AddEditSemester Dark",
+    showBackground = true,
+    heightDp = 720,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+private fun AddEditSemesterDialogPreview() {
+    BotsoTheme {
+        AddEditSemesterDialog(
+            onDismiss = {},
+            onConfirm = {}
+        )
+    }
+}
+
+@Preview(name = "AddEditSemester Edit Light", showBackground = true, heightDp = 720)
+@Preview(
+    name = "AddEditSemester Edit Dark",
+    showBackground = true,
+    heightDp = 720,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+private fun AddEditSemesterDialogEditPreview() {
+    BotsoTheme {
+        AddEditSemesterDialog(
+            semester = Semester(
+                id = "semester-preview",
+                name = "Semestre 2026-1",
+                startDate = LocalDate.of(2026, 2, 2),
+                endDate = LocalDate.of(2026, 6, 6),
+                isActive = true
+            ),
+            onDismiss = {},
+            onConfirm = {}
+        )
     }
 }

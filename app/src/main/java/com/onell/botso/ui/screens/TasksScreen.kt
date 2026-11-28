@@ -32,6 +32,7 @@ import com.onell.botso.domain.model.Course
 import com.onell.botso.domain.model.CourseWithTask
 import com.onell.botso.domain.model.Task
 import com.onell.botso.domain.model.TaskStatus
+import com.onell.botso.ui.components.common.BotsoConfirmDeleteDialog
 import com.onell.botso.ui.components.dashboard.SectionEmptyState
 import com.onell.botso.ui.components.dialogs.AddEditTaskDialog
 import com.onell.botso.ui.components.tasks.TaskFilterSectionCard
@@ -46,8 +47,8 @@ import java.time.LocalDate
  *
  * Filtra las tareas por estado (Por Hacer, En Progreso, Hecha) y permite
  * avanzar de estado con un toque, editar o eliminar. El estado de los datos
- * vive en `TasksViewModel`; esta capa solo conserva el filtro seleccionado y la
- * tarea en edición.
+ * vive en `TasksViewModel`; esta capa solo conserva el filtro seleccionado, la
+ * tarea en edición y la tarea pendiente de confirmación de borrado.
  */
 @Composable
 fun TasksScreen(
@@ -56,6 +57,7 @@ fun TasksScreen(
     modifier: Modifier = Modifier
 ) {
     var taskToEdit by remember { mutableStateOf<Task?>(null) }
+    var taskToDelete by remember { mutableStateOf<Task?>(null) }
     val courses = (uiState as? TasksUiState.Success)?.courses ?: emptyList()
 
     TasksContent(
@@ -68,7 +70,7 @@ fun TasksScreen(
             }
             viewModel.updateTask(task.copy(status = nextStatus))
         },
-        onDeleteTask = { viewModel.deleteTask(it) },
+        onDeleteTask = { taskToDelete = it },
         onEditTask = { taskToEdit = it },
         modifier = modifier
     )
@@ -91,6 +93,18 @@ fun TasksScreen(
                 )
                 taskToEdit = null
             }
+        )
+    }
+
+    taskToDelete?.let { task ->
+        BotsoConfirmDeleteDialog(
+            title = "Eliminar tarea",
+            message = "¿Seguro que quieres eliminar \"${task.title}\"? Esta acción no se puede deshacer.",
+            onConfirm = {
+                viewModel.deleteTask(task)
+                taskToDelete = null
+            },
+            onDismiss = { taskToDelete = null }
         )
     }
 }

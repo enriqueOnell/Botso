@@ -1,5 +1,7 @@
 package com.onell.botso.ui.components.dialogs
 
+import android.content.res.Configuration
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -7,10 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -18,36 +18,35 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.onell.botso.domain.model.ClassSession
 import com.onell.botso.domain.model.Course
 import com.onell.botso.domain.model.CourseWithSession
+import com.onell.botso.ui.components.common.BotsoBottomSheet
+import com.onell.botso.ui.theme.BotsoTheme
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
-import kotlinx.coroutines.launch
 
 /**
  * Hoja inferior para crear o editar un curso y su horario.
  *
  * Valida que el nombre, el profesor y la ubicación (o modalidad remota) estén
- * presentes antes de habilitar el botón de guardar.
+ * presentes antes de habilitar la acción principal. La lógica de construcción
+ * de `Course` y `ClassSession` se conserva intacta; solo cambia la presentación.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,173 +73,158 @@ fun AddEditCourseDialog(
 
     var expandedDay by remember { mutableStateOf(false) }
     val days = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
+    val isNewCourse = courseWithSession?.course == null
 
-    val sheetState = rememberBottomSheetState(
-        initialValue = SheetValue.Hidden,
-        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
-    )
-    val scope = rememberCoroutineScope()
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        modifier = modifier,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
-                .padding(top = 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                text = if (courseWithSession?.course == null) "Nuevo Curso" else "Editar Curso",
-                style = MaterialTheme.typography.titleLarge
-            )
-
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("Nombre de la materia") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp)
-            )
-
-            ExposedDropdownMenuBox(
-                expanded = expandedDay,
-                onExpandedChange = { expandedDay = !expandedDay }
-            ) {
-                OutlinedTextField(
-                    value = days[dayOfWeek - 1],
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text("Día de Clase") },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedDay) },
-                    modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true).fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp)
+    BotsoBottomSheet(
+        title = if (isNewCourse) "Nueva materia" else "Editar materia",
+        subtitle = "Completa la materia, el horario y el aula.",
+        icon = Icons.AutoMirrored.Rounded.MenuBook,
+        onDismiss = onDismiss,
+        onConfirm = {
+            if (name.isNotBlank()) {
+                val newCourse = Course(
+                    id = courseId,
+                    semesterId = currentSemesterId,
+                    name = name,
+                    professor = professor
                 )
-                ExposedDropdownMenu(
-                    expanded = expandedDay,
-                    onDismissRequest = { expandedDay = false }
-                ) {
-                    days.forEachIndexed { index, day ->
-                        DropdownMenuItem(
-                            text = { Text(day) },
-                            onClick = {
-                                dayOfWeek = index + 1
-                                expandedDay = false
-                            }
-                        )
-                    }
-                }
+                val newSession = ClassSession(
+                    id = sessionId,
+                    courseId = courseId,
+                    dayOfWeek = dayOfWeek,
+                    startTime = startTime,
+                    endTime = endTime,
+                    room = location,
+                    isRemote = isRemote
+                )
+                onConfirm(newCourse, newSession)
             }
+        },
+        confirmLabel = if (isNewCourse) "Añadir" else "Guardar",
+        confirmEnabled = name.isNotBlank() && professor.isNotBlank() && (location.isNotBlank() || isRemote),
+        modifier = modifier
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            label = { Text("Nombre de la materia") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.small,
+            singleLine = true
+        )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(modifier = Modifier.weight(1f)) {
-                    OutlinedTextField(
-                        value = startTime.format(DateTimeFormatter.ofPattern("HH:mm")),
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Inicio") },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .clickable { showStartTimePicker = true }
-                    )
-                }
-                Box(modifier = Modifier.weight(1f)) {
-                    OutlinedTextField(
-                        value = endTime.format(DateTimeFormatter.ofPattern("HH:mm")),
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Fin") },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .clickable { showEndTimePicker = true }
-                    )
-                }
-            }
-
+        ExposedDropdownMenuBox(
+            expanded = expandedDay,
+            onExpandedChange = { expandedDay = !expandedDay }
+        ) {
             OutlinedTextField(
-                value = if (isRemote) "Remota" else location,
-                onValueChange = { location = it },
-                enabled = !isRemote,
-                label = { Text("Ubicación") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp)
+                value = days[dayOfWeek - 1],
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Día de clase") },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedDay) },
+                modifier = Modifier
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true)
+                    .fillMaxWidth(),
+                shape = MaterialTheme.shapes.small
             )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+            ExposedDropdownMenu(
+                expanded = expandedDay,
+                onDismissRequest = { expandedDay = false },
+                shape = MaterialTheme.shapes.medium,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
-                Text("Clase Remota")
-                Switch(checked = isRemote, onCheckedChange = { isRemote = it })
-            }
-
-            OutlinedTextField(
-                value = professor,
-                onValueChange = { professor = it },
-                label = { Text("Profesor") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp)
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                TextButton(
-                    onClick = {
-                        scope.launch { sheetState.hide() }.invokeOnCompletion {
-                            if (!sheetState.isVisible) onDismiss()
+                days.forEachIndexed { index, day ->
+                    DropdownMenuItem(
+                        text = { Text(day) },
+                        onClick = {
+                            dayOfWeek = index + 1
+                            expandedDay = false
                         }
-                    },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(24.dp)
-                ) {
-                    Text("Cancelar")
-                }
-
-                Button(
-                    onClick = {
-                        if (name.isNotBlank()) {
-                            val newCourse = Course(
-                                id = courseId,
-                                semesterId = currentSemesterId,
-                                name = name,
-                                professor = professor
-                            )
-                            val newSession = ClassSession(
-                                id = sessionId,
-                                courseId = courseId,
-                                dayOfWeek = dayOfWeek,
-                                startTime = startTime,
-                                endTime = endTime,
-                                room = location,
-                                isRemote = isRemote
-                            )
-                            onConfirm(newCourse, newSession)
-                        }
-                    },
-                    enabled = name.isNotBlank() && professor.isNotBlank() && (location.isNotBlank() || isRemote),
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(24.dp)
-                ) {
-                    Text(if (courseWithSession?.course == null) "Añadir" else "Guardar")
+                    )
                 }
             }
         }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(modifier = Modifier.weight(1f)) {
+                OutlinedTextField(
+                    value = startTime.format(DateTimeFormatter.ofPattern("HH:mm")),
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Inicio") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.small
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clickable { showStartTimePicker = true }
+                )
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                OutlinedTextField(
+                    value = endTime.format(DateTimeFormatter.ofPattern("HH:mm")),
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Fin") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.small
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clickable { showEndTimePicker = true }
+                )
+            }
+        }
+
+        OutlinedTextField(
+            value = if (isRemote) "Remota" else location,
+            onValueChange = { location = it },
+            enabled = !isRemote,
+            label = { Text("Ubicación") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.small,
+            singleLine = true
+        )
+
+        Surface(
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Clase remota",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = "Sin aula física",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(checked = isRemote, onCheckedChange = { isRemote = it })
+            }
+        }
+
+        OutlinedTextField(
+            value = professor,
+            onValueChange = { professor = it },
+            label = { Text("Profesor") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.small,
+            singleLine = true
+        )
     }
 
     if (showStartTimePicker) {
@@ -264,6 +248,58 @@ fun AddEditCourseDialog(
             },
             initialHour = endTime.hour,
             initialMinute = endTime.minute
+        )
+    }
+}
+
+@Preview(name = "AddEditCourse Light", showBackground = true, heightDp = 820)
+@Preview(
+    name = "AddEditCourse Dark",
+    showBackground = true,
+    heightDp = 820,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+private fun AddEditCourseDialogPreview() {
+    BotsoTheme {
+        AddEditCourseDialog(
+            semesterId = "semester-preview",
+            onDismiss = {},
+            onConfirm = { _, _ -> }
+        )
+    }
+}
+
+@Preview(name = "AddEditCourse Edit Light", showBackground = true, heightDp = 820)
+@Preview(
+    name = "AddEditCourse Edit Dark",
+    showBackground = true,
+    heightDp = 820,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+private fun AddEditCourseDialogEditPreview() {
+    BotsoTheme {
+        AddEditCourseDialog(
+            onDismiss = {},
+            onConfirm = { _, _ -> },
+            courseWithSession = CourseWithSession(
+                course = Course(
+                    id = "course-preview",
+                    semesterId = "semester-preview",
+                    name = "Redes de Computadores",
+                    professor = "PhD. Camila Duarte"
+                ),
+                session = ClassSession(
+                    id = "session-preview",
+                    courseId = "course-preview",
+                    dayOfWeek = 3,
+                    startTime = LocalTime.of(10, 0),
+                    endTime = LocalTime.of(12, 0),
+                    room = "Laboratorio 4",
+                    isRemote = false
+                )
+            )
         )
     }
 }

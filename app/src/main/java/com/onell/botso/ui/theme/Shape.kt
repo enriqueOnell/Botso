@@ -10,8 +10,8 @@ import androidx.compose.ui.unit.dp
  *
  * - `extraSmall` (12.dp): Badges de materia/estado (`PriorityTaskItem`, `TaskStatusBadge`, `GradeItem`) y etiquetas compactas.
  * - `small` (16.dp): Campos del editor de notas (`GradeInputField`), tarjetas internas (`SemesterCourseItem`, `TaskItem`) y píldoras informativas.
- * - `medium` (24.dp): Diálogos (`ConfirmDeleteDialog`), elementos internos de Ajustes (`SettingsThemeModeItem`, `SettingsToggleItem`, `SettingsAboutItem`) y botones del FAB en `BotsoMainApp`.
- * - `large` (32.dp): Tarjetas de sección (`TodayClassSectionCard`, `PendingTasksCard`, `TaskFilterSectionCard`, `SemesterSectionCard`, `CourseSummarySectionCard`) y tarjetas destacadas.
+ * - `medium` (24.dp): Diálogos (`BotsoConfirmDeleteDialog`), elementos internos de Ajustes (`SettingsThemeModeItem`, `SettingsToggleItem`, `SettingsAboutItem`) y botones del FAB en `BotsoMainApp`.
+ * - `large` (32.dp): Tarjetas de sección (`TodayClassSectionCard`, `PendingTasksCard`, `TaskFilterSectionCard`, `SemesterSectionCard`, `CourseSummarySectionCard`), tarjetas destacadas y hojas inferiores (`BotsoBottomSheet`).
  * - `extraLarge` (40.dp): Tarjetas destacadas y estados vacíos (`PriorityTaskItem`, `SectionEmptyState`).
  */
 val BotsoShapes = Shapes(
