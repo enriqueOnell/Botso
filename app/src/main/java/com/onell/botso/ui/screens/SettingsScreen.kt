@@ -304,8 +304,8 @@ fun SettingsContent(
                 title = "Acerca de",
                 subtitle = "Información de la aplicación",
                 icon = Icons.Rounded.Info,
-                iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                iconContentColor = MaterialTheme.colorScheme.tertiary
+                iconContainerColor = MaterialTheme.colorScheme.primary,
+                iconContentColor = MaterialTheme.colorScheme.primaryContainer
             ) {
                 SettingsAboutItem()
             }
