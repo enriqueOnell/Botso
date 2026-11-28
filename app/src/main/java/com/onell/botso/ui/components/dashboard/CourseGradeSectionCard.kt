@@ -98,7 +98,7 @@ private fun PreviewCourseGradeSectionCard() {
                     courseId = "id1",
                     name = "Corte 1",
                     score = 4.2,
-                    weight = 0.5,
+                    weight = 1.0,
                     termId = 1
                 )
             )

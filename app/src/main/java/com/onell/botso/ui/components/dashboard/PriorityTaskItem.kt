@@ -59,7 +59,7 @@ fun PriorityTaskItem(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.tertiaryContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer
     ) {
         Row(
@@ -118,7 +118,7 @@ fun PriorityTaskItem(
                 Text(
                     text = task.title,
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    color = MaterialTheme.colorScheme.tertiary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -128,7 +128,7 @@ fun PriorityTaskItem(
                     Text(
                         text = task.description,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        color = MaterialTheme.colorScheme.tertiary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -142,17 +142,17 @@ fun PriorityTaskItem(
                 Text(
                     text = dayOfWeek,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                    color = MaterialTheme.colorScheme.tertiary
                 )
                 Text(
                     text = dayNumber,
                     style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                    color = MaterialTheme.colorScheme.tertiary
                 )
                 Text(
                     text = month,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                    color = MaterialTheme.colorScheme.tertiary
                 )
             }
         }

@@ -95,11 +95,11 @@ data class BotsoSemanticColors(
 
 val LightSemanticColors = BotsoSemanticColors(
     passContainer = Color(0xFFBBF5D6),
-    onPassContainer = Color(0xFF002C1C),
+    onPassContainer = Color(0xFF035032),
 )
 
 val DarkSemanticColors = BotsoSemanticColors(
-    passContainer = Color(0xFF08442F),
+    passContainer = Color(0xFF095237),
     onPassContainer = Color(0xFFA8E1C3),
 )
 

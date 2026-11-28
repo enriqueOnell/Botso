@@ -114,9 +114,6 @@ fun DashboardContent(
                 ),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                item(key = "today-classes", contentType = "Today Classes Section") {
-                    TodayClassSectionCard(uiState.todayClasses)
-                }
 
                 item(key = "pending-tasks", contentType = "Pending Tasks Section") {
                     PendingTasksCard(count = uiState.pendingTasksCount)
@@ -124,6 +121,10 @@ fun DashboardContent(
 
                 item(key = "platforms", contentType = "Platform Cards Section") {
                     PlatformSectionCard()
+                }
+
+                item(key = "today-classes", contentType = "Today Classes Section") {
+                    TodayClassSectionCard(uiState.todayClasses)
                 }
 
                 item(key = "priority-tasks", contentType = "Priority Tasks Section") {

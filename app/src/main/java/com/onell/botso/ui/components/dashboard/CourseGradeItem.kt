@@ -39,21 +39,17 @@ fun CourseGradeItem(
     botsoColors: BotsoSemanticColors = LocalBotsoColors.current,
 ) {
     val isPassing = courseWithGrades.averageGrade >= PASSING_SCORE
-    val scoreContainerColor = if (isPassing) {
-        botsoColors.passContainer
-    } else {
-        MaterialTheme.colorScheme.errorContainer
-    }
+
     val scoreContentColor = if (isPassing) {
         botsoColors.onPassContainer
     } else {
-        MaterialTheme.colorScheme.onErrorContainer
+        MaterialTheme.colorScheme.error
     }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.tertiaryContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer
     ) {
         Column(
@@ -67,7 +63,7 @@ fun CourseGradeItem(
             ) {
                 Text(
                     text = courseWithGrades.course.name,
-                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    color = MaterialTheme.colorScheme.tertiary,
                     style = MaterialTheme.typography.titleLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -75,7 +71,7 @@ fun CourseGradeItem(
                 if (courseWithGrades.course.professor.isNotBlank()) {
                     Text(
                         text = courseWithGrades.course.professor,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        color = MaterialTheme.colorScheme.tertiary,
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -87,19 +83,13 @@ fun CourseGradeItem(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.BottomEnd
             ) {
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = scoreContainerColor,
-                    contentColor = scoreContentColor
-                ) {
-                    Text(
-                        text = format(Locale.US, "%.2f", courseWithGrades.averageGrade),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                        color = scoreContentColor,
-                        style = MaterialTheme.typography.displaySmall,
-                        maxLines = 1
-                    )
-                }
+                Text(
+                    text = format(Locale.US, "%.2f", courseWithGrades.averageGrade),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    color = scoreContentColor,
+                    style = MaterialTheme.typography.displaySmall,
+                    maxLines = 1
+                )
             }
         }
     }
