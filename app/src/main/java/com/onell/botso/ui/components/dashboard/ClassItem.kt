@@ -95,24 +95,14 @@ fun ClassItem(
                 overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                ClassInfoRowPill(
-                    icon = Icons.Outlined.Person,
-                    contentDescription = "Profesor",
-                    text = sessionWithCourse.course.professor
-                )
+            ClassInfoRowPill(
+                icon = if (isRemote) Icons.Outlined.Computer else Icons.Outlined.LocationOn,
+                contentDescription = "Ubicación",
+                text = if (isRemote) "Remota" else sessionWithCourse.session.room
+            )
 
-                ClassInfoRowPill(
-                    icon = if (isRemote) Icons.Outlined.Computer else Icons.Outlined.LocationOn,
-                    contentDescription = "Ubicación",
-                    text = if (isRemote) "Remota" else sessionWithCourse.session.room
-                )
-            }
         }
     }
 }
