@@ -1,5 +1,6 @@
 package com.onell.botso.ui.components.dashboard
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,11 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -30,18 +30,20 @@ import com.onell.botso.ui.theme.BotsoTheme
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PendingTasksCard(count: Int, modifier: Modifier = Modifier) {
-    Card(
+    Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
+        color = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            Box(modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .offset(x = 10.dp, y = (0).dp)
-                .size(180.dp)
-                .clip(MaterialShapes.Pill.toShape())
-                .background(MaterialTheme.colorScheme.primaryContainer)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = 10.dp, y = 0.dp)
+                    .size(180.dp)
+                    .clip(MaterialShapes.Pill.toShape())
+                    .background(MaterialTheme.colorScheme.primaryContainer)
             )
 
             Row(
@@ -51,32 +53,39 @@ fun PendingTasksCard(count: Int, modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column{
-                    Text(
-                        text = "Tareas \nPendientes",
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        style = MaterialTheme.typography.headlineMedium,
-                        maxLines = 2
-                    )
-                }
-                Column() {
-                    Text(
-                        text = count.toString(),
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.displayLarge,
-                    )
-                }
+                Text(
+                    text = "Tareas\nPendientes",
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    style = MaterialTheme.typography.headlineMedium,
+                    maxLines = 2
+                )
+                Text(
+                    text = count.toString(),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.displayLarge
+                )
             }
         }
-
-
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Light Mode", showBackground = true)
+@Preview(
+    name = "Dark Mode",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 private fun PendingTasksCardPreview() {
     BotsoTheme {
-        PendingTasksCard(count = 5)
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                PendingTasksCard(count = 5)
+                PendingTasksCard(count = 0)
+            }
+        }
     }
 }

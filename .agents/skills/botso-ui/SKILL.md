@@ -51,6 +51,7 @@ Botso se ve como un **canvas académico expresivo**:
 ### 1.1 Fuentes de color
 
 - `BotsoLightColors` / `BotsoDarkColors`: esquemas Material 3 completos. El tema usa `MaterialExpressiveTheme` y, por defecto, **desactiva el color dinámico** (`dynamicColor = false`).
+- **Color dinámico seguro para `tertiary`:** cuando `dynamicColor = true` (Android 12+), `BotsoTheme` (`ui/theme/Theme.kt`) audita los pares `tertiary` / `onTertiary` y `tertiaryContainer` / `onTertiaryContainer` mediante `ColorUtils.calculateLuminance` y ajusta dinámicamente el color de contenido cuando el contraste sea `< 4.5:1` (por ejemplo, cuando el wallpaper genera tonos `tertiary` amarillos o ámbar muy brillantes o pálidos).
 - `LocalBotsoColors.current`: colores semánticos de dominio. Hoy solo expone aprobado:
   - `passContainer` / `onPassContainer`.
   - Se provee automáticamente según `darkTheme`; no lo calcules a mano.
@@ -62,27 +63,32 @@ Estas son las parejas reales que producen la armonía actual. Úsalas como punto
 
 | Rol visual | Contenedor | Contenido / acento | Dónde se ve |
 |---|---|---|---|
-| Sección neutra | `surfaceContainerLow` | Título `onPrimaryContainer`; cuerpo `onSurface` / `onSurfaceVariant` | `TodayClassSectionCard`, `PlatformSectionCard`, `PriorityTasksSectionCard`, `CourseGradeSectionCard` |
+| Sección neutra | `surfaceContainerLow` | Título `onSurface`; cuerpo `onSurface` / `onSurfaceVariant` | `TodayClassSectionCard`, `PlatformSectionCard`, `PriorityTasksSectionCard`, `CourseGradeSectionCard` |
 | Héroe primario | `primary` | Título `primaryContainer`; métrica `primary` sobre forma `primaryContainer` | `PendingTasksCard` |
-| Clase del día | `primaryContainer` | Horario y materia `primary`; píldoras `primary` con texto `primaryContainer` | `ClassItem` |
-| Acceso a plataforma | `secondary` | Texto e icono `secondaryContainer`; tile del icono `secondaryContainer` con tint `secondary` | `PlatformItem` |
-| Tarea prioritaria | `tertiaryContainer` | Fecha y badge `tertiary`; badge con contenido `tertiaryContainer`; título `onPrimaryContainer` | `PriorityTaskItem` |
-| Materia / promedio | `tertiaryContainer` | Nombre `tertiary`; promedio `onPassContainer` si aprueba, `error` si no | `CourseGradeItem` |
-| Estado vacío | `primaryContainer` | Título `onSurface`; subtítulo `onSurfaceVariant`; tile del icono `secondary` | `SectionEmptyState` |
+| Clase del día | `primaryContainer` | Horario `primary`; materia `onPrimaryContainer`; píldoras `primary` con texto e ícono `onPrimary` | `ClassItem` |
+| Acceso a plataforma | `secondary` | Texto `onSecondary`; tile del icono `secondaryContainer` con tint `onSecondaryContainer` | `PlatformItem` |
+| Tarea prioritaria | `tertiaryContainer` | Título, descripción, adjunto y fecha `onTertiaryContainer`; badge de materia `tertiary` con contenido `onTertiary` | `PriorityTaskItem` |
+| Materia / promedio | `tertiaryContainer` | Nombre y profesor `onTertiaryContainer`; pill de promedio `passContainer`/`onPassContainer` si aprueba o `errorContainer`/`onErrorContainer` si reprueba | `CourseGradeItem` |
+| Estado vacío | `primaryContainer` | Título y subtítulo `onPrimaryContainer`; tile del icono `secondary` con tint `onSecondary` | `SectionEmptyState` |
 | Aprobado | `passContainer` (`LocalBotsoColors`) | `onPassContainer` | `CourseGradeItem`, `CourseSummarySectionCard`, `GradeItem` |
 | Reprobado / destructivo | `errorContainer` / `error` | `onErrorContainer` / `onError` | `CourseGradeItem`, `BotsoConfirmDeleteDialog` |
 
 ### 1.3 Reglas de combinación
 
-1. **Pareja contenedor con su "on".** Para texto sobre un contenedor usa el token `on*` correspondiente (`primaryContainer` → `onPrimaryContainer`, `secondaryContainer` → `onSecondaryContainer`, etc.). No inventes pares nuevos sin comprobar contraste.
-2. **Inversión expresiva permitida.** Puedes invertir un rol consigo mismo: `primary` ↔ `primaryContainer`, `secondary` ↔ `secondaryContainer`, `tertiary` ↔ `tertiaryContainer`. Eso es lo que hace `PendingTasksCard` (fondo `primary`, texto `primaryContainer`, forma `primaryContainer`, número `primary`) y `ClassItem` (fondo `primaryContainer`, texto `primary`, píldora `primary` con texto `primaryContainer`).
-3. **No cruces roles sin verificar.** `primary` sobre `secondary`, `tertiary` sobre `primary` o `secondaryContainer` sobre `tertiaryContainer` suelen perder contraste y romper la jerarquía. Si necesitas un acento cruzado, primero comprueba AA.
-4. **Un solo acento saturado por tarjeta.** Una tarjeta neutra puede tener un badge de acento; una tarjeta héroe puede tener una forma decorativa. No apiles primary + secondary + tertiary en la misma tarjeta.
-5. **El texto principal nunca lleva alpha.** El alpha se usa solo para metadatos sobre un color de contenido ya establecido, como `onPrimaryContainer.copy(alpha = 0.8f)` en la descripción de `PriorityTaskItem`. Los números y títulos van a opacidad completa.
-6. **Verde/rojo solo con semántica.** Aprobado = `LocalBotsoColors.passContainer` / `onPassContainer`. Reprobado/error = `error` / `errorContainer`. No escribas `Color(0xFF34D399)` ni `Color.Green` en una pantalla.
-7. **Superficies nuevas al estilo Dashboard.** Usa `surfaceContainerLow` para secciones y `surfaceContainer` / `surfaceContainerHigh` para capas elevadas. `surfaceVariant` ya no se usa en ninguna pantalla; no lo introduzcas en código nuevo y migra a `surfaceContainer*` cuando toques un componente antiguo.
-8. **Modo oscuro automático.** No hagas `if (isSystemInDarkTheme())` en componentes. El tema ya cambia los tokens y `LocalBotsoColors`. Solo verifica el resultado con previews en ambos modos.
-9. **Contraste mínimo.** Texto de cuerpo ≥ 4.5:1; texto grande (≥ 24 sp o ≥ 19 sp bold) ≥ 3:1. Si combinas tokens distintos a los de la tabla, verifica el contraste antes de dar la tarea por terminada.
+1. **Pareja contenedor con su "on".** Para texto sobre un contenedor usa el token `on*` correspondiente (`primaryContainer` → `onPrimaryContainer`, `secondaryContainer` → `onSecondaryContainer`, `tertiary` → `onTertiary`, `tertiaryContainer` → `onTertiaryContainer`). No inventes pares nuevos sin comprobar contraste.
+2. **Emparejamiento estricto y contraste seguro de `tertiary` en Dynamic Color.** Con color dinámico activado, `tertiary` suele tomar tonos amarillos/ámbar brillantes o pálidos que rompen la legibilidad si se mezclan tokens:
+   - Usa **`tertiary` únicamente con `onTertiary`** (p. ej. badges compactos y el FAB de `HorizontalFloatingToolbar`).
+   - Usa **`tertiaryContainer` únicamente con `onTertiaryContainer`** para superficies amplias, títulos, descripciones, íconos y fechas (nunca `tertiary`, `tertiaryContainer`, `onPrimaryContainer` ni `onSurface` encima de esos fondos).
+   - **No apliques `.copy(alpha = ...)`** sobre texto o íconos encima de fondos `tertiary` / `tertiaryContainer` ni sobre otros contenedores de acento donde debilite la legibilidad.
+   - Si dentro de una tarjeta `tertiaryContainer` necesitas mostrar un estado semántico (`pass` / `error`), encapsula la métrica en su propio contenedor (`passContainer` + `onPassContainer` o `errorContainer` + `onErrorContainer`), como hace `CourseGradeItem`, en lugar de pintar texto semántico directo sobre `tertiaryContainer`.
+3. **Inversión expresiva permitida.** Puedes invertir un rol consigo mismo solo cuando ambos tokens pertenezcan al mismo rol y mantengan contraste AA: `primary` ↔ `primaryContainer` en `PendingTasksCard` (fondo `primary`, texto `primaryContainer`, forma `primaryContainer`, número `primary`). Para `tertiary` / `tertiaryContainer` y `secondary` / `secondaryContainer`, prefiere siempre las parejas estrictas de la regla 2 para no perder contraste bajo Dynamic Color.
+4. **No cruces roles sin verificar.** `primary` sobre `secondary`, `tertiary` sobre `tertiaryContainer`, `onPrimaryContainer` sobre `tertiaryContainer` o `secondaryContainer` sobre `tertiaryContainer` pierden contraste y rompen la jerarquía. Si necesitas un acento cruzado, encapsúlalo en su propia `Surface` con su pareja `on*`.
+5. **Un solo acento saturado por tarjeta.** Una tarjeta neutra puede tener un badge de acento; una tarjeta héroe puede tener una forma decorativa. No apiles primary + secondary + tertiary en la misma tarjeta.
+6. **El texto principal nunca lleva alpha.** Los números, títulos, descripciones e íconos sobre acentos van a opacidad completa para garantizar contraste AA en modo claro, oscuro y color dinámico.
+7. **Verde/rojo solo con semántica.** Aprobado = `LocalBotsoColors.passContainer` / `onPassContainer`. Reprobado/error = `error` / `errorContainer` / `onErrorContainer`. No escribas `Color(0xFF34D399)` ni `Color.Green` en una pantalla.
+8. **Superficies nuevas al estilo Dashboard.** Usa `surfaceContainerLow` para secciones y `surfaceContainer` / `surfaceContainerHigh` para capas elevadas. `surfaceVariant` ya no se usa en ninguna pantalla; no lo introduzcas en código nuevo y migra a `surfaceContainer*` cuando toques un componente antiguo.
+9. **Modo oscuro automático.** No hagas `if (isSystemInDarkTheme())` en componentes. El tema ya cambia los tokens y `LocalBotsoColors`. Solo verifica el resultado con previews en ambos modos.
+10. **Contraste mínimo.** Texto de cuerpo ≥ 4.5:1; texto grande (≥ 24 sp o ≥ 19 sp bold) ≥ 3:1. Si combinas tokens distintos a los de la tabla, verifica el contraste antes de dar la tarea por terminada.
 
 ### 1.4 Jerarquía de acentos
 
@@ -117,8 +123,9 @@ Estas son las parejas reales que producen la armonía actual. Úsalas como punto
 Mapeo observado en el Dashboard:
 
 - Contenedor de sección: `shapes.large`.
-- Tarjeta interna de clase: `shapes.large` (aunque `ClassItem` aún usa `RoundedCornerShape(32.dp)`, equivale al token).
-- Tarjeta de materia y de tarea prioritaria: `shapes.large` / `shapes.extraLarge`.
+- Tarjeta interna de clase y píldoras: `shapes.large` para `ClassItem` y `shapes.small` para `ClassInfoRowPill`.
+- Tarjeta de materia (`CourseGradeItem`): `shapes.large` (y `shapes.small` para su pill de promedio).
+- Tarjeta de tarea prioritaria (`PriorityTaskItem`): `shapes.extraLarge`.
 - Estado vacío: `shapes.extraLarge`; tile del icono: `shapes.medium`.
 - Badge de materia en tarea: `shapes.extraSmall`.
 - Diálogo: `shapes.medium` (como en `BotsoConfirmDeleteDialog`).
@@ -275,21 +282,21 @@ fun XSectionCard(
     items: List<X>,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Text(
                 text = "Título de la sección",
                 style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
+                color = MaterialTheme.colorScheme.onSurface
             )
-
-            Spacer(Modifier.height(8.dp))
 
             if (items.isEmpty()) {
                 SectionEmptyState(
@@ -298,7 +305,7 @@ fun XSectionCard(
                     icon = Icons.Rounded.School
                 )
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items.forEach { item ->
                         key(item.id) { XItem(item = item) }
                     }
@@ -395,7 +402,7 @@ NavHost(
 
 La toolbar flota sobre el contenido y se oculta al hacer scroll (`exitAlwaysScrollBehavior`). Por eso:
 
-- Todo `LazyColumn` / `LazyRow` de pantalla debe reservar **al menos la altura de la toolbar + margen** en su `contentPadding` inferior. Usa `96.dp`–`112.dp` como referencia; en Tareas y Ajustes el proyecto usa `96.dp`.
+- Todo `LazyColumn` / `LazyRow` de pantalla debe reservar **al menos la altura de la toolbar + margen** en su `contentPadding` inferior. Usa `96.dp`–`112.dp` como referencia; en Dashboard, Tareas, Semestres, Notas y Ajustes el proyecto usa `96.dp`.
 - Si la pantalla usa `Column` con `verticalScroll`, agrega un `Spacer(Modifier.height(112.dp))` al final o un `padding(bottom = 112.dp)` en el contenedor desplazable.
 - No confíes en el `paddingValues` del `Scaffold` para el borde inferior: no se está aplicando al `NavHost`.
 - Verifica visualmente que el último item se pueda desplazar por encima de la toolbar y no quede tapado.

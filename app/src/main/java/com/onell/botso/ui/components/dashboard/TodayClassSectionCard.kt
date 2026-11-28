@@ -1,17 +1,16 @@
 package com.onell.botso.ui.components.dashboard
 
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.EventAvailable
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.carousel.HorizontalUncontainedCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
@@ -37,19 +36,21 @@ fun TodayClassSectionCard(
     todayClasses: List<CourseWithSession>,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLow)
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Text(
                 text = "Clases del Día",
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.headlineSmall,
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
 
             if (todayClasses.isEmpty()) {
                 SectionEmptyState(
@@ -63,7 +64,7 @@ fun TodayClassSectionCard(
                     modifier = Modifier.fillMaxWidth(),
                     itemWidth = 280.dp,
                     itemSpacing = 12.dp,
-                    contentPadding = PaddingValues(horizontal = 2.dp)
+                    contentPadding = PaddingValues(horizontal = 4.dp)
                 ) { index ->
                     val todayClass = todayClasses[index]
 
@@ -77,19 +78,24 @@ fun TodayClassSectionCard(
     }
 }
 
-@Preview(name = "TodayClassSectionCard")
+@Preview(name = "TodayClassSectionCard Light", showBackground = true)
+@Preview(
+    name = "TodayClassSectionCard Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 private fun PreviewTodayClassSectionCard() {
     val todayClasses = listOf(
         CourseWithSession(
             session = ClassSession(
-                "12",
-                "id2",
-                1,
-                LocalTime.of(10, 0),
-                LocalTime.of(12, 0),
-                "Salón 302",
-                true
+                id = "12",
+                courseId = "id2",
+                dayOfWeek = 1,
+                startTime = LocalTime.of(10, 0),
+                endTime = LocalTime.of(12, 0),
+                room = "Salón 302",
+                isRemote = true
             ),
             course = Course(
                 id = "id2",
@@ -100,13 +106,13 @@ private fun PreviewTodayClassSectionCard() {
         ),
         CourseWithSession(
             session = ClassSession(
-                "13",
-                "id3",
-                1,
-                LocalTime.of(14, 0),
-                LocalTime.of(16, 0),
-                "Lab 4",
-                false
+                id = "13",
+                courseId = "id3",
+                dayOfWeek = 1,
+                startTime = LocalTime.of(14, 0),
+                endTime = LocalTime.of(16, 0),
+                room = "Lab 4",
+                isRemote = false
             ),
             course = Course(
                 id = "id3",
@@ -118,18 +124,29 @@ private fun PreviewTodayClassSectionCard() {
     )
 
     BotsoTheme {
-        TodayClassSectionCard(
-            todayClasses = todayClasses,
-        )
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            TodayClassSectionCard(
+                todayClasses = todayClasses,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
     }
 }
 
-@Preview(name = "TodayClassSectionCardEmpty")
+@Preview(name = "TodayClassSectionCardEmpty Light", showBackground = true)
+@Preview(
+    name = "TodayClassSectionCardEmpty Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 private fun PreviewTodayClassSectionCardEmpty() {
     BotsoTheme {
-        TodayClassSectionCard(
-            todayClasses = emptyList(),
-        )
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            TodayClassSectionCard(
+                todayClasses = emptyList(),
+                modifier = Modifier.padding(16.dp)
+            )
+        }
     }
 }

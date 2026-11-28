@@ -9,18 +9,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -45,14 +43,13 @@ fun ClassItem(
     modifier: Modifier = Modifier
 ) {
     val isRemote = sessionWithCourse.session.isRemote
-    val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+    val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm") }
 
-    Card(
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(32.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        )
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
     ) {
         Column(
             modifier = Modifier
@@ -93,7 +90,7 @@ fun ClassItem(
                 text = sessionWithCourse.course.name,
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -130,7 +127,8 @@ private fun ClassInfoRowPill(
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.primary,
-        shape = RoundedCornerShape(16.dp)
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        shape = MaterialTheme.shapes.small
     ) {
         Row(
             modifier = Modifier
@@ -143,12 +141,12 @@ private fun ClassInfoRowPill(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.primaryContainer
+                tint = MaterialTheme.colorScheme.onPrimary
             )
             Text(
                 text = text,
                 style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primaryContainer,
+                color = MaterialTheme.colorScheme.onPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -161,48 +159,50 @@ private fun ClassInfoRowPill(
 @Composable
 private fun ClassItemPreview() {
     BotsoTheme {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            ClassItem(
-                sessionWithCourse = CourseWithSession(
-                    session = ClassSession(
-                        "12",
-                        "id2",
-                        1,
-                        LocalTime.of(10, 0),
-                        LocalTime.of(12, 0),
-                        "room",
-                        true
-                    ),
-                    course = Course(
-                        id = "id2",
-                        semesterId = "semesterId",
-                        name = "Sistemas Operativos",
-                        professor = "Edgar Morillo"
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ClassItem(
+                    sessionWithCourse = CourseWithSession(
+                        session = ClassSession(
+                            "12",
+                            "id2",
+                            1,
+                            LocalTime.of(10, 0),
+                            LocalTime.of(12, 0),
+                            "room",
+                            true
+                        ),
+                        course = Course(
+                            id = "id2",
+                            semesterId = "semesterId",
+                            name = "Sistemas Operativos",
+                            professor = "Edgar Morillo"
+                        )
                     )
                 )
-            )
-            ClassItem(
-                sessionWithCourse = CourseWithSession(
-                    session = ClassSession(
-                        "13",
-                        "id3",
-                        1,
-                        LocalTime.of(14, 0),
-                        LocalTime.of(16, 30),
-                        "Salón 404 - 20 de Julio",
-                        false
-                    ),
-                    course = Course(
-                        id = "id3",
-                        semesterId = "semesterId",
-                        name = "Calidad de Software",
-                        professor = "Luis Bedoya"
+                ClassItem(
+                    sessionWithCourse = CourseWithSession(
+                        session = ClassSession(
+                            "13",
+                            "id3",
+                            1,
+                            LocalTime.of(14, 0),
+                            LocalTime.of(16, 30),
+                            "Salón 404 - 20 de Julio",
+                            false
+                        ),
+                        course = Course(
+                            id = "id3",
+                            semesterId = "semesterId",
+                            name = "Calidad de Software",
+                            professor = "Luis Bedoya"
+                        )
                     )
                 )
-            )
+            }
         }
     }
 }

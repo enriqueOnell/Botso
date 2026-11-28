@@ -1,15 +1,14 @@
 package com.onell.botso.ui.components.dashboard
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.TaskAlt
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -34,19 +33,21 @@ fun PriorityTasksSectionCard(
     modifier: Modifier = Modifier,
     coursesMap: Map<String, String> = emptyMap()
 ) {
-    Card(
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLow),
-        shape = MaterialTheme.shapes.large
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Text(
                 text = "Tareas con Prioridad",
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.headlineSmall,
             )
-
-            Spacer(modifier = Modifier.padding(8.dp))
 
             if (priorityTasks.isEmpty()) {
                 SectionEmptyState(
@@ -57,7 +58,7 @@ fun PriorityTasksSectionCard(
             } else {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     priorityTasks.forEach { task ->
                         key(task.id) {
@@ -73,35 +74,53 @@ fun PriorityTasksSectionCard(
     }
 }
 
-@Preview(name = "PriorityTasksSectionCard")
+@Preview(name = "PriorityTasksSectionCard Light", showBackground = true)
+@Preview(
+    name = "PriorityTasksSectionCard Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 private fun PreviewPriorityTasksSectionCard() {
     val priorityTasks = listOf(
         Task(
-            id = "id",
+            id = "t1",
             courseId = "58",
-            title = "Tarea 1",
-            dueDate = LocalDate.now(),
+            title = "Taller de Redes OAuth2",
+            dueDate = LocalDate.of(2026, 11, 28),
             isPriority = true,
             hasAttachment = true,
             status = TaskStatus.TODO,
-            week = 3,
-            description = "Hay que hacer tarea 1"
+            week = 14,
+            description = "Subir captura de Wireshark y repositorio antes de medianoche."
         )
     )
 
     BotsoTheme {
-        PriorityTasksSectionCard(
-            priorityTasks = priorityTasks,
-            coursesMap = mapOf("58" to "Estructuras de Datos")
-        )
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            PriorityTasksSectionCard(
+                priorityTasks = priorityTasks,
+                coursesMap = mapOf("58" to "Estructuras de Datos"),
+                modifier = Modifier.padding(16.dp)
+            )
+        }
     }
 }
 
-@Preview(name = "PriorityTasksSectionCardEmpty")
+@Preview(name = "PriorityTasksSectionCardEmpty Light", showBackground = true)
+@Preview(
+    name = "PriorityTasksSectionCardEmpty Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 private fun PreviewPriorityTasksSectionCardEmpty() {
     BotsoTheme {
-        PriorityTasksSectionCard(emptyList())
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            PriorityTasksSectionCard(
+                priorityTasks = emptyList(),
+                modifier = Modifier.padding(16.dp)
+            )
+        }
     }
 }

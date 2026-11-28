@@ -1,12 +1,13 @@
 package com.onell.botso.ui.components.dashboard
 
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -27,25 +28,31 @@ fun PlatformSectionCard(
     val eva = "https://evapresencial.americana.edu.co"
     val sinu = "https://campus.americana.edu.co/cua/sgacampus/#notr62"
 
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerLow),
-        shape = MaterialTheme.shapes.large
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Text(
                 text = "Plataformas",
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.headlineSmall,
             )
-            Spacer(modifier = Modifier.padding(8.dp))
-            Row {
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 PlatformItem(
                     text = "EVA",
                     url = eva,
                     modifier = Modifier.weight(1f)
                 )
-                Spacer(Modifier.padding(8.dp))
                 PlatformItem(
                     text = "SINU",
                     url = sinu,
@@ -54,15 +61,19 @@ fun PlatformSectionCard(
             }
         }
     }
-
-
 }
 
-@Preview(name = "PlatformSectionCard")
+@Preview(name = "PlatformSectionCard Light", showBackground = true)
+@Preview(
+    name = "PlatformSectionCard Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 private fun PreviewPlatformSectionCard() {
     BotsoTheme {
-
-        PlatformSectionCard()
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            PlatformSectionCard(modifier = Modifier.padding(16.dp))
+        }
     }
 }

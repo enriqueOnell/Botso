@@ -1,16 +1,15 @@
 package com.onell.botso.ui.components.dashboard
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.School
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.carousel.HorizontalUncontainedCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
@@ -35,12 +34,11 @@ fun CourseGradeSectionCard(
     courses: List<CourseWithGrades>,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -48,7 +46,7 @@ fun CourseGradeSectionCard(
         ) {
             Text(
                 text = "Mis materias",
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.headlineSmall,
             )
 
@@ -70,7 +68,7 @@ fun CourseGradeSectionCard(
 
                     CourseGradeItem(
                         courseWithGrades = courseWithGrades,
-                        modifier = Modifier.maskClip(MaterialTheme.shapes.extraLarge)
+                        modifier = Modifier.maskClip(MaterialTheme.shapes.large)
                     )
                 }
             }
@@ -78,7 +76,12 @@ fun CourseGradeSectionCard(
     }
 }
 
-@Preview(name = "CourseGradeSectionCard")
+@Preview(name = "CourseGradeSectionCard Light", showBackground = true)
+@Preview(
+    name = "CourseGradeSectionCard Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 private fun PreviewCourseGradeSectionCard() {
     val courses = listOf(
@@ -95,21 +98,54 @@ private fun PreviewCourseGradeSectionCard() {
                     courseId = "id1",
                     name = "Corte 1",
                     score = 4.2,
-                    weight = 0.3,
+                    weight = 0.5,
+                    termId = 1
+                )
+            )
+        ),
+        CourseWithGrades(
+            course = Course(
+                id = "id2",
+                semesterId = "semesterId",
+                name = "Sistemas Operativos",
+                professor = "Edgar Morillo"
+            ),
+            grades = listOf(
+                Grade(
+                    id = "g2",
+                    courseId = "id2",
+                    name = "Corte 1",
+                    score = 2.4,
+                    weight = 0.5,
                     termId = 1
                 )
             )
         )
     )
     BotsoTheme {
-        CourseGradeSectionCard(courses)
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            CourseGradeSectionCard(
+                courses = courses,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
     }
 }
 
-@Preview(name = "CourseGradeSectionCardEmpty")
+@Preview(name = "CourseGradeSectionCardEmpty Light", showBackground = true)
+@Preview(
+    name = "CourseGradeSectionCardEmpty Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 private fun PreviewCourseGradeSectionCardEmpty() {
     BotsoTheme {
-        CourseGradeSectionCard(emptyList())
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            CourseGradeSectionCard(
+                courses = emptyList(),
+                modifier = Modifier.padding(16.dp)
+            )
+        }
     }
 }

@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AttachFile
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -22,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -59,13 +56,11 @@ fun PriorityTaskItem(
         if (task.courseId.isNotBlank()) "Materia ${task.courseId}" else "Materia"
     }
 
-    Card(
+    Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-        )
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
     ) {
         Row(
             modifier = Modifier
@@ -79,11 +74,13 @@ fun PriorityTaskItem(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Surface(
+                        modifier = Modifier.weight(1f, fill = false),
                         shape = MaterialTheme.shapes.extraSmall,
-                        color = MaterialTheme.colorScheme.tertiary
+                        color = MaterialTheme.colorScheme.tertiary,
+                        contentColor = MaterialTheme.colorScheme.onTertiary
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -94,12 +91,12 @@ fun PriorityTaskItem(
                                 imageVector = Icons.AutoMirrored.Rounded.MenuBook,
                                 contentDescription = "Materia",
                                 modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.tertiaryContainer
+                                tint = MaterialTheme.colorScheme.onTertiary
                             )
                             Text(
                                 text = displayCourseName,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.tertiaryContainer,
+                                color = MaterialTheme.colorScheme.onTertiary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -111,7 +108,7 @@ fun PriorityTaskItem(
                             imageVector = Icons.Rounded.AttachFile,
                             contentDescription = "Tiene archivo adjunto",
                             modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.tertiary
+                            tint = MaterialTheme.colorScheme.onTertiaryContainer
                         )
                     }
                 }
@@ -121,8 +118,7 @@ fun PriorityTaskItem(
                 Text(
                     text = task.title,
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -132,13 +128,12 @@ fun PriorityTaskItem(
                     Text(
                         text = task.description,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
             }
-
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -147,20 +142,19 @@ fun PriorityTaskItem(
                 Text(
                     text = dayOfWeek,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.tertiary
+                    color = MaterialTheme.colorScheme.onTertiaryContainer
                 )
                 Text(
                     text = dayNumber,
                     style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.tertiary
+                    color = MaterialTheme.colorScheme.onTertiaryContainer
                 )
                 Text(
                     text = month,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.tertiary
+                    color = MaterialTheme.colorScheme.onTertiaryContainer
                 )
             }
-
         }
     }
 }
@@ -170,38 +164,40 @@ fun PriorityTaskItem(
 @Composable
 private fun PriorityTaskItemPreview() {
     BotsoTheme {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            PriorityTaskItem(
-                task = Task(
-                    id = "id1",
-                    courseId = "58",
-                    title = "Taller de Redes OAuth2",
-                    dueDate = LocalDate.of(2026, 11, 27),
-                    isPriority = true,
-                    hasAttachment = true,
-                    status = TaskStatus.TODO,
-                    week = 14,
-                    description = "Subir captura de Wireshark y repositorio antes de medianoche."
-                ),
-                courseName = "Redes de Computadores"
-            )
-            PriorityTaskItem(
-                task = Task(
-                    id = "id2",
-                    courseId = "59",
-                    title = "Parcial Calidad de Software",
-                    dueDate = LocalDate.of(2026, 12, 2),
-                    isPriority = true,
-                    hasAttachment = false,
-                    status = TaskStatus.TODO,
-                    week = 15,
-                    description = ""
-                ),
-                courseName = "Calidad de Software"
-            )
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                PriorityTaskItem(
+                    task = Task(
+                        id = "id1",
+                        courseId = "58",
+                        title = "Taller de Redes OAuth2",
+                        dueDate = LocalDate.of(2026, 11, 27),
+                        isPriority = true,
+                        hasAttachment = true,
+                        status = TaskStatus.TODO,
+                        week = 14,
+                        description = "Subir captura de Wireshark y repositorio antes de medianoche."
+                    ),
+                    courseName = "Redes de Computadores"
+                )
+                PriorityTaskItem(
+                    task = Task(
+                        id = "id2",
+                        courseId = "59",
+                        title = "Parcial Calidad de Software",
+                        dueDate = LocalDate.of(2026, 12, 2),
+                        isPriority = true,
+                        hasAttachment = false,
+                        status = TaskStatus.TODO,
+                        week = 15,
+                        description = ""
+                    ),
+                    courseName = "Calidad de Software"
+                )
+            }
         }
     }
 }
