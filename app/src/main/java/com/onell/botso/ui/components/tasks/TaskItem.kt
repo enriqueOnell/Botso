@@ -76,12 +76,12 @@ fun TaskItem(
 
     val containerColor = when {
         isDone -> semanticColors.passContainer
-        isPriority -> MaterialTheme.colorScheme.tertiaryContainer
+        isPriority -> MaterialTheme.colorScheme.primaryContainer
         else -> MaterialTheme.colorScheme.surfaceContainer
     }
     val contentColor = when {
         isDone -> semanticColors.onPassContainer
-        isPriority -> MaterialTheme.colorScheme.onTertiaryContainer
+        isPriority -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> MaterialTheme.colorScheme.onSurface
     }
     val secondaryContentColor = contentColor.copy(alpha = 0.78f)
