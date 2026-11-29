@@ -175,7 +175,7 @@ fun TasksContent(
                     TaskFilterSectionCard(
                         selectedStatus = selectedStatus,
                         taskCount = filteredTasks.size,
-                        onStatusSelected = { selectedStatus = it }
+                        onStatusSelect = { selectedStatus = it }
                     )
                 }
 

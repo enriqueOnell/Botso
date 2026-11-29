@@ -63,7 +63,7 @@ fun ClassItem(
                 Text(
                     text = sessionWithCourse.session.startTime.format(timeFormatter),
                     style = MaterialTheme.typography.displayMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 Row(
@@ -74,12 +74,12 @@ fun ClassItem(
                     Text(
                         text = "–",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = sessionWithCourse.session.endTime.format(timeFormatter),
                         style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }

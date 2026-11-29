@@ -3,11 +3,17 @@ package com.onell.botso.ui.components.grades
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Assignment
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -34,11 +40,13 @@ import com.onell.botso.ui.theme.BotsoTheme
 fun GradesSectionCard(
     termId: Int,
     grades: List<Grade>,
-    onTermSelected: (Int) -> Unit,
+    onTermSelect: (Int) -> Unit,
     onEditGrade: (Grade) -> Unit,
     onDeleteGrade: (Grade) -> Unit,
+    onOpenEditor: () -> Unit,
     modifier: Modifier = Modifier,
     hasAnyGrades: Boolean = grades.isNotEmpty(),
+
 ) {
     val terms = listOf(1, 2, 3)
 
@@ -66,7 +74,7 @@ fun GradesSectionCard(
                             index = index,
                             count = terms.size
                         ),
-                        onClick = { onTermSelected(term) },
+                        onClick = { onTermSelect(term) },
                         selected = term == termId,
                         label = { Text("Corte $term", maxLines = 1) },
                         colors = SegmentedButtonDefaults.colors(
@@ -91,6 +99,19 @@ fun GradesSectionCard(
                     },
                     icon = Icons.AutoMirrored.Rounded.Assignment
                 )
+                Button(
+                    onClick = onOpenEditor,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.EditNote,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Agregar notas al corte")
+                }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     grades.forEach { grade ->
@@ -121,9 +142,10 @@ private fun GradesSectionCardPreview() {
             GradesSectionCard(
                 termId = 1,
                 grades = previewPassingGrades().filter { it.termId == 1 },
-                onTermSelected = {},
+                onTermSelect = {},
                 onEditGrade = {},
                 onDeleteGrade = {},
+                onOpenEditor = {},
                 modifier = Modifier.padding(16.dp)
             )
         }
@@ -143,7 +165,8 @@ private fun GradesSectionCardEmptyPreview() {
             GradesSectionCard(
                 termId = 3,
                 grades = emptyList(),
-                onTermSelected = {},
+                onTermSelect = {},
+                onOpenEditor = {},
                 onEditGrade = {},
                 onDeleteGrade = {},
                 modifier = Modifier.padding(16.dp)

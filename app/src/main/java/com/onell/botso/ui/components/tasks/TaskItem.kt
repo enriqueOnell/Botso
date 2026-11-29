@@ -144,22 +144,20 @@ fun TaskItem(
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                    }
 
-                    TaskStatusBadge(
-                        status = task.status,
-                        containerColor = if (isDone || isPriority) {
-                            neutralBadgeContainer
-                        } else {
-                            null
-                        },
-                        contentColor = if (isDone || isPriority) contentColor else null
+
+                    }
+                    TaskMetaBadge(
+                        icon = Icons.Rounded.DateRange,
+                        text = "Semana ${task.week}",
+                        containerColor = neutralBadgeContainer,
+                        contentColor = contentColor
                     )
                 }
 
                 Text(
                     text = task.title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineSmall,
                     color = contentColor,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -196,12 +194,7 @@ fun TaskItem(
                         }
                     )
 
-                    TaskMetaBadge(
-                        icon = Icons.Rounded.DateRange,
-                        text = "Semana ${task.week}",
-                        containerColor = neutralBadgeContainer,
-                        contentColor = contentColor
-                    )
+
 
                     if (isPriority) {
                         TaskMetaBadge(

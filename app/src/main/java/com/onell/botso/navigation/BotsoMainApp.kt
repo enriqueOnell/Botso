@@ -360,15 +360,15 @@ fun BotsoMainApp(
                     onNavigateToCourseGrades = { courseId ->
                         navController.navigate(Route.CourseGrades(courseId = courseId))
                     },
-                    onAddCourseClicked = { semesterId ->
+                    onAddCourseClick = { semesterId ->
                         showAddCourseDialogForSemesterId = semesterId
                     },
-                    onEditSemesterClicked = { semester -> semesterToEdit = semester },
-                    onEditCourseClicked = { courseSession ->
+                    onEditSemesterClick = { semester -> semesterToEdit = semester },
+                    onEditCourseClick = { courseSession ->
                         courseWithSessionToEdit = courseSession
                     },
-                    onDeleteCourseClicked = { course -> courseToDelete = course },
-                    onDeleteSemesterClicked = { semester -> semesterToDelete = semester }
+                    onDeleteCourseClick = { course -> courseToDelete = course },
+                    onDeleteSemesterClick = { semester -> semesterToDelete = semester }
                 )
             }
 

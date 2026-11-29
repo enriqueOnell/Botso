@@ -87,7 +87,7 @@ fun SemesterCourseItem(
                 onLongClickLabel = "Editar o eliminar materia"
             ),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Box {
@@ -101,7 +101,7 @@ fun SemesterCourseItem(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = course.name,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -233,8 +233,8 @@ private fun CourseMetaBadge(
     icon: ImageVector,
     text: String,
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
     textMaxLines: Int = 2,
 ) {
     Surface(

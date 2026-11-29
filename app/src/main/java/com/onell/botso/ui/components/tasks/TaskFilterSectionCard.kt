@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +38,7 @@ import com.onell.botso.ui.theme.BotsoTheme
 fun TaskFilterSectionCard(
     selectedStatus: TaskStatus,
     taskCount: Int,
-    onStatusSelected: (TaskStatus) -> Unit,
+    onStatusSelect: (TaskStatus) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val statuses = TaskStatus.entries
@@ -58,8 +60,8 @@ fun TaskFilterSectionCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Filtrar tareas",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
@@ -70,7 +72,7 @@ fun TaskFilterSectionCard(
                 }
 
                 Surface(
-                    shape = MaterialTheme.shapes.extraSmall,
+                    shape = MaterialShapes.Pill.toShape(),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ) {
@@ -90,7 +92,7 @@ fun TaskFilterSectionCard(
                             index = index,
                             count = statuses.size
                         ),
-                        onClick = { onStatusSelected(status) },
+                        onClick = { onStatusSelect(status) },
                         selected = status == selectedStatus,
                         label = {
                             Text(
@@ -127,7 +129,7 @@ private fun TaskFilterSectionCardPreview() {
             TaskFilterSectionCard(
                 selectedStatus = TaskStatus.TODO,
                 taskCount = 3,
-                onStatusSelected = {},
+                onStatusSelect = {},
                 modifier = Modifier.padding(16.dp)
             )
         }

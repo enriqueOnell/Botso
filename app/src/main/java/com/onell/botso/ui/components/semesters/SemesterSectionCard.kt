@@ -101,8 +101,8 @@ fun SemesterSectionCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = semester.name,
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )

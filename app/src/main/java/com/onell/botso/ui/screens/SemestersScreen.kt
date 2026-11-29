@@ -45,21 +45,21 @@ fun SemestersScreen(
     viewModel: SemestersViewModel,
     uiState: SemestersUiState,
     onNavigateToCourseGrades: (String) -> Unit,
-    onAddCourseClicked: (String) -> Unit,
-    onEditSemesterClicked: (Semester) -> Unit,
-    onEditCourseClicked: (CourseWithSession) -> Unit,
-    onDeleteCourseClicked: (Course) -> Unit,
-    onDeleteSemesterClicked: (Semester) -> Unit,
+    onAddCourseClick: (String) -> Unit,
+    onEditSemesterClick: (Semester) -> Unit,
+    onEditCourseClick: (CourseWithSession) -> Unit,
+    onDeleteCourseClick: (Course) -> Unit,
+    onDeleteSemesterClick: (Semester) -> Unit,
     modifier: Modifier = Modifier
 ) {
     SemestersContent(
         uiState = uiState,
         onNavigateToCourseGrades = onNavigateToCourseGrades,
-        onAddCourseClicked = onAddCourseClicked,
-        onEditSemesterClicked = onEditSemesterClicked,
-        onEditCourseClicked = onEditCourseClicked,
-        onDeleteCourseClicked = onDeleteCourseClicked,
-        onDeleteSemesterClicked = onDeleteSemesterClicked,
+        onAddCourseClick = onAddCourseClick,
+        onEditSemesterClick = onEditSemesterClick,
+        onEditCourseClick = onEditCourseClick,
+        onDeleteCourseClick = onDeleteCourseClick,
+        onDeleteSemesterClick = onDeleteSemesterClick,
         modifier = modifier
     )
 }
@@ -76,11 +76,11 @@ fun SemestersScreen(
 fun SemestersContent(
     uiState: SemestersUiState,
     onNavigateToCourseGrades: (String) -> Unit,
-    onAddCourseClicked: (String) -> Unit,
-    onEditSemesterClicked: (Semester) -> Unit,
-    onEditCourseClicked: (CourseWithSession) -> Unit,
-    onDeleteCourseClicked: (Course) -> Unit,
-    onDeleteSemesterClicked: (Semester) -> Unit,
+    onAddCourseClick: (String) -> Unit,
+    onEditSemesterClick: (Semester) -> Unit,
+    onEditCourseClick: (CourseWithSession) -> Unit,
+    onDeleteCourseClick: (Course) -> Unit,
+    onDeleteSemesterClick: (Semester) -> Unit,
     modifier: Modifier = Modifier
 ) {
     when (uiState) {
@@ -136,11 +136,11 @@ fun SemestersContent(
                         SemesterSectionCard(
                             semesterData = semesterData,
                             onCourseClick = onNavigateToCourseGrades,
-                            onAddCourse = { onAddCourseClicked(semesterData.semester.id) },
-                            onEditSemester = onEditSemesterClicked,
-                            onEditCourse = onEditCourseClicked,
-                            onDeleteCourse = onDeleteCourseClicked,
-                            onDeleteSemester = onDeleteSemesterClicked
+                            onAddCourse = { onAddCourseClick(semesterData.semester.id) },
+                            onEditSemester = onEditSemesterClick,
+                            onEditCourse = onEditCourseClick,
+                            onDeleteCourse = onDeleteCourseClick,
+                            onDeleteSemester = onDeleteSemesterClick
                         )
                     }
                 }
@@ -165,11 +165,11 @@ private fun SemestersContentPreview() {
                     semesterWithCourses = previewSemesters()
                 ),
                 onNavigateToCourseGrades = {},
-                onAddCourseClicked = {},
-                onEditSemesterClicked = {},
-                onEditCourseClicked = {},
-                onDeleteCourseClicked = {},
-                onDeleteSemesterClicked = {}
+                onAddCourseClick = {},
+                onEditSemesterClick = {},
+                onEditCourseClick = {},
+                onDeleteCourseClick = {},
+                onDeleteSemesterClick = {}
             )
         }
     }
@@ -188,11 +188,11 @@ private fun SemestersContentEmptyPreview() {
             SemestersContent(
                 uiState = SemestersUiState.Success(),
                 onNavigateToCourseGrades = {},
-                onAddCourseClicked = {},
-                onEditSemesterClicked = {},
-                onEditCourseClicked = {},
-                onDeleteCourseClicked = {},
-                onDeleteSemesterClicked = {}
+                onAddCourseClick = {},
+                onEditSemesterClick = {},
+                onEditCourseClick = {},
+                onDeleteCourseClick = {},
+                onDeleteSemesterClick = {}
             )
         }
     }

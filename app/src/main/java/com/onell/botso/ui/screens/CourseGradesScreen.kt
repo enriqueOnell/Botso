@@ -28,7 +28,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.onell.botso.domain.model.Grade
 import com.onell.botso.ui.components.grades.CourseSummarySectionCard
 import com.onell.botso.ui.components.grades.GradeEditorBottomSheet
-import com.onell.botso.ui.components.grades.GradeEditorSectionCard
 import com.onell.botso.ui.components.grades.GradesSectionCard
 import com.onell.botso.ui.components.grades.previewCourseWithGrades
 import com.onell.botso.ui.components.grades.previewFailingGrades
@@ -66,7 +65,7 @@ fun CourseGradesScreen(
 
     CourseGradesContent(
         uiState = uiState,
-        onTermSelected = viewModel::setTermId,
+        onTermSelect = viewModel::setTermId,
         onFormativaChange = viewModel::updateStagedFormativa,
         onCognitivaChange = viewModel::updateStagedCognitiva,
         onSave = viewModel::saveGrades,
@@ -85,7 +84,7 @@ fun CourseGradesScreen(
 @Composable
 fun CourseGradesContent(
     uiState: CourseGradesUiState,
-    onTermSelected: (Int) -> Unit,
+    onTermSelect: (Int) -> Unit,
     onFormativaChange: (String) -> Unit,
     onCognitivaChange: (String) -> Unit,
     onSave: () -> Unit,
@@ -156,7 +155,7 @@ fun CourseGradesContent(
                         termId = uiState.currentTermId,
                         grades = termGrades,
                         hasAnyGrades = allGrades.isNotEmpty(),
-                        onTermSelected = onTermSelected,
+                        onTermSelect = onTermSelect,
                         onEditGrade = { grade ->
                             editorInitialField = if (grade.name.contains("Cognitiva")) {
                                 "cognitiva"
@@ -166,15 +165,7 @@ fun CourseGradesContent(
                             onEditGrade(grade)
                             showGradeEditor = true
                         },
-                        onDeleteGrade = onDeleteGrade
-                    )
-                }
-
-                item(key = "grade-editor") {
-                    GradeEditorSectionCard(
-                        termId = uiState.currentTermId,
-                        formativa = uiState.stagedFormativa,
-                        cognitiva = uiState.stagedCognitiva,
+                        onDeleteGrade = onDeleteGrade,
                         onOpenEditor = {
                             editorInitialField = "formativa"
                             showGradeEditor = true
@@ -220,7 +211,7 @@ private fun CourseGradesPassingPreview() {
                     stagedCognitiva = "4.0",
                     currentTermAverage = 4.25
                 ),
-                onTermSelected = {},
+                onTermSelect = {},
                 onFormativaChange = {},
                 onCognitivaChange = {},
                 onSave = {},
@@ -252,7 +243,7 @@ private fun CourseGradesFailingPreview() {
                     stagedCognitiva = "2.2",
                     currentTermAverage = 2.0
                 ),
-                onTermSelected = {},
+                onTermSelect = {},
                 onFormativaChange = {},
                 onCognitivaChange = {},
                 onSave = {},
@@ -281,7 +272,7 @@ private fun CourseGradesEmptyPreview() {
                     stagedCognitiva = "",
                     currentTermAverage = 0.0
                 ),
-                onTermSelected = {},
+                onTermSelect = {},
                 onFormativaChange = {},
                 onCognitivaChange = {},
                 onSave = {},

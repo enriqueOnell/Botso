@@ -43,7 +43,7 @@ fun GradeEditorBottomSheet(
 
     BotsoBottomSheet(
         title = "Registrar notas",
-        subtitle = "Corte $termId · Peso $percentage",
+        subtitle = "Corte $termId · $percentage",
         icon = Icons.Rounded.EditNote,
         onDismiss = onDismiss,
         onConfirm = onSave,
