@@ -40,7 +40,7 @@ fun PlatformSectionCard(
         ) {
             Text(
                 text = "Plataformas",
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.secondary,
                 style = MaterialTheme.typography.headlineSmall,
             )
 

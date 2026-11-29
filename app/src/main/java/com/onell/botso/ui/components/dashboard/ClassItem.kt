@@ -63,7 +63,7 @@ fun ClassItem(
                 Text(
                     text = sessionWithCourse.session.startTime.format(timeFormatter),
                     style = MaterialTheme.typography.displayMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Row(
@@ -90,7 +90,7 @@ fun ClassItem(
                 text = sessionWithCourse.course.name,
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

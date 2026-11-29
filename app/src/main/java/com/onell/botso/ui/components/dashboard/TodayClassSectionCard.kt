@@ -48,7 +48,7 @@ fun TodayClassSectionCard(
         ) {
             Text(
                 text = "Clases del Día",
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.headlineSmall,
             )
 

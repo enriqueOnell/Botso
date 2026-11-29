@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -44,29 +43,64 @@ import java.util.UUID
 /**
  * Hoja inferior para crear o editar un curso y su horario.
  *
- * Valida que el nombre, el profesor y la ubicación (o modalidad remota) estén
+ * Válida que el nombre, el profesor y la ubicación (o modalidad remota) estén
  * presentes antes de habilitar la acción principal. La lógica de construcción
  * de `Course` y `ClassSession` se conserva intacta; solo cambia la presentación.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditCourseDialog(
-    modifier: Modifier = Modifier,
-    semesterId: String = "",
     onDismiss: () -> Unit,
     onConfirm: (Course, ClassSession) -> Unit,
+    modifier: Modifier = Modifier,
+    semesterId: String = "",
     courseWithSession: CourseWithSession? = null
 ) {
-    var courseId by remember(courseWithSession) { mutableStateOf(courseWithSession?.course?.id?.takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString()) }
-    var sessionId by remember(courseWithSession) { mutableStateOf(courseWithSession?.session?.id?.takeIf { it.isNotBlank() } ?: courseId) }
-    var currentSemesterId by remember(courseWithSession) { mutableStateOf(courseWithSession?.course?.semesterId?.takeIf { it.isNotBlank() } ?: semesterId) }
-    var name by remember(courseWithSession) { mutableStateOf(courseWithSession?.course?.name ?: "") }
-    var dayOfWeek by remember(courseWithSession) { mutableIntStateOf(courseWithSession?.session?.dayOfWeek ?: 1) }
-    var startTime by remember(courseWithSession) { mutableStateOf(courseWithSession?.session?.startTime ?: LocalTime.of(8, 0)) }
-    var endTime by remember(courseWithSession) { mutableStateOf(courseWithSession?.session?.endTime ?: LocalTime.of(10, 0)) }
-    var professor by remember(courseWithSession) { mutableStateOf(courseWithSession?.course?.professor ?: "") }
-    var location by remember(courseWithSession) { mutableStateOf(courseWithSession?.session?.room ?: "") }
-    var isRemote by remember(courseWithSession) { mutableStateOf(courseWithSession?.session?.isRemote ?: false) }
+    var courseId by remember(courseWithSession) {
+        mutableStateOf(courseWithSession?.course?.id?.takeIf { it.isNotBlank() }
+            ?: UUID.randomUUID().toString())
+    }
+    var sessionId by remember(courseWithSession) {
+        mutableStateOf(courseWithSession?.session?.id?.takeIf { it.isNotBlank() } ?: courseId)
+    }
+    var currentSemesterId by remember(courseWithSession) {
+        mutableStateOf(courseWithSession?.course?.semesterId?.takeIf { it.isNotBlank() }
+            ?: semesterId)
+    }
+    var name by remember(courseWithSession) {
+        mutableStateOf(
+            courseWithSession?.course?.name ?: ""
+        )
+    }
+    var dayOfWeek by remember(courseWithSession) {
+        mutableIntStateOf(
+            courseWithSession?.session?.dayOfWeek ?: 1
+        )
+    }
+    var startTime by remember(courseWithSession) {
+        mutableStateOf(
+            courseWithSession?.session?.startTime ?: LocalTime.of(8, 0)
+        )
+    }
+    var endTime by remember(courseWithSession) {
+        mutableStateOf(
+            courseWithSession?.session?.endTime ?: LocalTime.of(10, 0)
+        )
+    }
+    var professor by remember(courseWithSession) {
+        mutableStateOf(
+            courseWithSession?.course?.professor ?: ""
+        )
+    }
+    var location by remember(courseWithSession) {
+        mutableStateOf(
+            courseWithSession?.session?.room ?: ""
+        )
+    }
+    var isRemote by remember(courseWithSession) {
+        mutableStateOf(
+            courseWithSession?.session?.isRemote ?: false
+        )
+    }
 
     var showStartTimePicker by remember { mutableStateOf(false) }
     var showEndTimePicker by remember { mutableStateOf(false) }
@@ -113,70 +147,85 @@ fun AddEditCourseDialog(
             singleLine = true
         )
 
-        ExposedDropdownMenuBox(
-            expanded = expandedDay,
-            onExpandedChange = { expandedDay = !expandedDay }
-        ) {
-            OutlinedTextField(
-                value = days[dayOfWeek - 1],
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Día de clase") },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedDay) },
-                modifier = Modifier
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true)
-                    .fillMaxWidth(),
-                shape = MaterialTheme.shapes.small
-            )
-            ExposedDropdownMenu(
-                expanded = expandedDay,
-                onDismissRequest = { expandedDay = false },
-                shape = MaterialTheme.shapes.medium,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
-                days.forEachIndexed { index, day ->
-                    DropdownMenuItem(
-                        text = { Text(day) },
-                        onClick = {
-                            dayOfWeek = index + 1
-                            expandedDay = false
-                        }
-                    )
-                }
-            }
-        }
+        OutlinedTextField(
+            value = professor,
+            onValueChange = { professor = it },
+            label = { Text("Profesor") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.small,
+            singleLine = true
+        )
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(modifier = Modifier.weight(1f)) {
-                OutlinedTextField(
-                    value = startTime.format(DateTimeFormatter.ofPattern("HH:mm")),
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text("Inicio") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.small
-                )
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .clickable { showStartTimePicker = true }
-                )
+            Row(modifier = Modifier.weight(1f)) {
+                ExposedDropdownMenuBox(
+                    expanded = expandedDay,
+                    onExpandedChange = { expandedDay = !expandedDay }
+                ) {
+                    OutlinedTextField(
+                        value = days[dayOfWeek - 1],
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Día de clase") },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedDay) },
+                        modifier = Modifier
+                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true),
+                        shape = MaterialTheme.shapes.small
+                    )
+                    ExposedDropdownMenu(
+                        expanded = expandedDay,
+                        onDismissRequest = { expandedDay = false },
+                        shape = MaterialTheme.shapes.medium,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        days.forEachIndexed { index, day ->
+                            DropdownMenuItem(
+                                text = { Text(day) },
+                                onClick = {
+                                    dayOfWeek = index + 1
+                                    expandedDay = false
+                                }
+                            )
+                        }
+                    }
+                }
             }
-            Box(modifier = Modifier.weight(1f)) {
-                OutlinedTextField(
-                    value = endTime.format(DateTimeFormatter.ofPattern("HH:mm")),
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text("Fin") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.small
-                )
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .clickable { showEndTimePicker = true }
-                )
+
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(modifier = Modifier.weight(1f)) {
+                    OutlinedTextField(
+                        value = startTime.format(DateTimeFormatter.ofPattern("HH:mm")),
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Inicio") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.small
+                    )
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clickable { showStartTimePicker = true }
+                    )
+                }
+                Box(modifier = Modifier.weight(1f)) {
+                    OutlinedTextField(
+                        value = endTime.format(DateTimeFormatter.ofPattern("HH:mm")),
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Fin") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.small
+                    )
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clickable { showEndTimePicker = true }
+                    )
+                }
             }
         }
 
@@ -216,15 +265,6 @@ fun AddEditCourseDialog(
                 Switch(checked = isRemote, onCheckedChange = { isRemote = it })
             }
         }
-
-        OutlinedTextField(
-            value = professor,
-            onValueChange = { professor = it },
-            label = { Text("Profesor") },
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.small,
-            singleLine = true
-        )
     }
 
     if (showStartTimePicker) {

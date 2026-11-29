@@ -63,7 +63,7 @@ fun CourseGradeItem(
             ) {
                 Text(
                     text = courseWithGrades.course.name,
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -71,7 +71,7 @@ fun CourseGradeItem(
                 if (courseWithGrades.course.professor.isNotBlank()) {
                     Text(
                         text = courseWithGrades.course.professor,
-                        color = MaterialTheme.colorScheme.tertiary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis

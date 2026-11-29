@@ -46,7 +46,7 @@ fun CourseGradeSectionCard(
         ) {
             Text(
                 text = "Mis materias",
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.tertiary,
                 style = MaterialTheme.typography.headlineSmall,
             )
 
