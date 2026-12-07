@@ -53,7 +53,7 @@ fun SettingsPermissionNotice(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Activa cualquiera de los interruptores para conceder el permiso.",
                     style = MaterialTheme.typography.bodyMedium,

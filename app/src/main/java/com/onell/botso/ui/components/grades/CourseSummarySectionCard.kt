@@ -21,19 +21,18 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.onell.botso.domain.model.PASSING_SCORE
 import com.onell.botso.ui.theme.BotsoTheme
 import com.onell.botso.ui.theme.LocalBotsoColors
 import java.util.Locale
 
-internal const val PASSING_SCORE = 3.0
-
 /**
  * Resumen principal de la materia.
  *
- * Es el héroe de la pantalla: nombre de la materia, promedio actual en
- * `displayMedium`, porcentaje evaluado y promedio del corte seleccionado. El
- * contenedor usa la pareja semántica de aprobado (`LocalBotsoColors`) o de
- * error, nunca colores sueltos.
+ * Es el héroe de la pantalla y sigue la inversión expresiva del héroe del
+ * Dashboard: fondo `primary`, título en `primaryContainer` y métrica en
+ * `onPrimary`. El estado (aprobando/reprobando) se encapsula en un chip
+ * semántico; nunca tiñe la tarjeta completa.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -47,24 +46,23 @@ fun CourseSummarySectionCard(
 ) {
     val semanticColors = LocalBotsoColors.current
     val isPassing = average >= PASSING_SCORE
-    val containerColor = if (isPassing) {
+    val stateContainerColor = if (isPassing) {
         semanticColors.passContainer
     } else {
         MaterialTheme.colorScheme.errorContainer
     }
-    val contentColor = if (isPassing) {
+    val stateContentColor = if (isPassing) {
         semanticColors.onPassContainer
     } else {
         MaterialTheme.colorScheme.onErrorContainer
     }
-    val subtleContentColor = contentColor.copy(alpha = 0.8f)
     val evaluatedProgress = (evaluatedPercent / 100f).coerceIn(0f, 1f)
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = containerColor,
-        contentColor = contentColor
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
@@ -74,7 +72,8 @@ fun CourseSummarySectionCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = courseName.ifBlank { "Materia" },
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primaryContainer,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -84,54 +83,65 @@ fun CourseSummarySectionCard(
                     Text(
                         text = "Promedio actual",
                         style = MaterialTheme.typography.labelLarge,
-                        color = subtleContentColor
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
 
                     Text(
                         text = String.format(Locale.US, "%.1f", average),
-                        style = MaterialTheme.typography.displayMedium
+                        style = MaterialTheme.typography.displayMedium,
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
                 }
 
                 SummaryBadge(
                     text = if (isPassing) "Aprobando" else "Reprobando",
-                    containerColor = contentColor.copy(alpha = 0.14f),
-                    contentColor = contentColor
+                    containerColor = stateContainerColor,
+                    contentColor = stateContentColor
                 )
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = "Evaluado",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = subtleContentColor
-                    )
-                    Text(
-                        text = "$evaluatedPercent%",
-                        style = MaterialTheme.typography.labelLarge
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Evaluado",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            text = "$evaluatedPercent%",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+
+                    LinearProgressIndicator(
+                        progress = { evaluatedProgress },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        trackColor = MaterialTheme.colorScheme.primaryContainer,
+                        strokeCap = StrokeCap.Round
                     )
                 }
-
-                LinearProgressIndicator(
-                    progress = { evaluatedProgress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp),
-                    color = contentColor,
-                    trackColor = contentColor.copy(alpha = 0.2f),
-                    strokeCap = StrokeCap.Round
-                )
             }
 
             SummaryBadge(
                 text = "Corte $termId · ${String.format(Locale.US, "%.1f", termAverage)}",
-                containerColor = contentColor.copy(alpha = 0.14f),
-                contentColor = contentColor
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
     }

@@ -84,7 +84,7 @@ fun SettingsThemeModeItem(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Sigue el sistema o fuerza el modo claro u oscuro.",
                         style = MaterialTheme.typography.bodyMedium,

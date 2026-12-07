@@ -182,6 +182,7 @@ fun BotsoMainApp(
                                     0.dp
                                 ),
                                 containerColor = MaterialTheme.colorScheme.tertiary,
+                                contentColor = MaterialTheme.colorScheme.onTertiary,
                                 shape = MaterialTheme.shapes.medium
                             ) {
                                 Icon(
@@ -198,6 +199,7 @@ fun BotsoMainApp(
                                     0.dp
                                 ),
                                 containerColor = MaterialTheme.colorScheme.tertiary,
+                                contentColor = MaterialTheme.colorScheme.onTertiary,
                                 onClick = {
                                     if (isTasks) showTaskDialog = true
                                     if (isSemesters) showSemesterDialog = true
@@ -215,6 +217,7 @@ fun BotsoMainApp(
                                     0.dp
                                 ),
                                 containerColor = MaterialTheme.colorScheme.tertiary,
+                                contentColor = MaterialTheme.colorScheme.onTertiary,
                                 onClick = {
                                     navController.navigate(Route.Settings) {
                                         popUpTo(Route.Dashboard) { saveState = true }
@@ -235,6 +238,7 @@ fun BotsoMainApp(
                                 ),
                                 onClick = { navController.popBackStack() },
                                 containerColor = MaterialTheme.colorScheme.tertiary,
+                                contentColor = MaterialTheme.colorScheme.onTertiary,
                                 shape = MaterialTheme.shapes.medium
                             ) {
                                 Icon(
@@ -268,13 +272,14 @@ fun BotsoMainApp(
                                     },
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = if (isDashboard) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primaryContainer,
-                                        contentColor = if (isDashboard) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.tertiary
+                                        contentColor = if (isDashboard) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onPrimaryContainer
                                     ),
+                                    shape = MaterialTheme.shapes.medium,
                                     contentPadding = PaddingValues(12.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Dashboard,
-                                        contentDescription = "Dashboard",
+                                        contentDescription = "Inicio",
                                         modifier = Modifier.size(26.dp)
                                     )
                                 }
@@ -291,8 +296,9 @@ fun BotsoMainApp(
                                     },
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = if (isTasks) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primaryContainer,
-                                        contentColor = if (isTasks) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.tertiary
+                                        contentColor = if (isTasks) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onPrimaryContainer
                                     ),
+                                    shape = MaterialTheme.shapes.medium,
                                     contentPadding = PaddingValues(12.dp),
                                 ) {
                                     Icon(
@@ -314,8 +320,9 @@ fun BotsoMainApp(
                                     },
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = if (isSemesters) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primaryContainer,
-                                        contentColor = if (isSemesters) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.tertiary
+                                        contentColor = if (isSemesters) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onPrimaryContainer
                                     ),
+                                    shape = MaterialTheme.shapes.medium,
                                     contentPadding = PaddingValues(12.dp),
                                 ) {
                                     Icon(

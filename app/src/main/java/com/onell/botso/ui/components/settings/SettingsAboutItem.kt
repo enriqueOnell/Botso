@@ -42,8 +42,8 @@ fun SettingsAboutItem(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Row(
@@ -72,7 +72,7 @@ fun SettingsAboutItem(
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Tu compañero para organizar el semestre.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -84,7 +84,7 @@ fun SettingsAboutItem(
                     color = MaterialTheme.colorScheme.tertiaryContainer,
                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                 ) {
-                    Box(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                    Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
                         versionContent()
                     }
                 }

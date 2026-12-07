@@ -140,7 +140,7 @@ fun CourseGradesContent(
                 ),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                item(key = "course-summary") {
+                item(key = "course-summary", contentType = "Course Summary Hero") {
                     CourseSummarySectionCard(
                         courseName = courseData?.course?.name ?: "Materia",
                         average = courseData?.averageGrade ?: 0.0,
@@ -150,7 +150,7 @@ fun CourseGradesContent(
                     )
                 }
 
-                item(key = "grades") {
+                item(key = "grades", contentType = "Grades Section") {
                     GradesSectionCard(
                         termId = uiState.currentTermId,
                         grades = termGrades,

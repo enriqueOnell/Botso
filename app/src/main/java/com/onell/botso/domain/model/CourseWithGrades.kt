@@ -1,5 +1,8 @@
 package com.onell.botso.domain.model
 
+/** Nota mínima para aprobar una materia en la escala 0.0–5.0. */
+const val PASSING_SCORE = 3.0
+
 /**
  * Curso junto con sus calificaciones.
  *

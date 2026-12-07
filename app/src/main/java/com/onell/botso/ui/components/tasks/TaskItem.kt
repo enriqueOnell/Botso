@@ -44,7 +44,6 @@ import com.onell.botso.domain.model.CourseWithTask
 import com.onell.botso.domain.model.Task
 import com.onell.botso.domain.model.TaskStatus
 import com.onell.botso.ui.theme.BotsoTheme
-import com.onell.botso.ui.theme.LocalBotsoColors
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -52,10 +51,12 @@ import java.util.Locale
 /**
  * Tarjeta individual de una tarea.
  *
- * Jerarquía: materia y estado, título, descripción y metadatos (fecha, semana,
- * prioridad y adjunto). Un toque avanza el estado; la pulsación larga abre el
- * menú de editar/eliminar. El componente es puramente visual y recibe los
- * callbacks desde la pantalla.
+ * Sigue la anatomía de los ítems del Dashboard: superficie
+ * `surfaceContainerHigh`, forma `shapes.large` y título `titleLarge`. El estado
+ * vive en un chip ([TaskStatusBadge]), nunca en el fondo de la tarjeta.
+ *
+ * Un toque avanza el estado; la pulsación larga abre el menú de editar/eliminar.
+ * El componente es puramente visual y recibe los callbacks desde la pantalla.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -70,22 +71,8 @@ fun TaskItem(
     val course = courseWithTask.course
     var showMenu by remember { mutableStateOf(false) }
 
-    val semanticColors = LocalBotsoColors.current
     val isDone = task.status == TaskStatus.DONE
     val isPriority = task.isPriority && !isDone
-
-    val containerColor = when {
-        isDone -> semanticColors.passContainer
-        isPriority -> MaterialTheme.colorScheme.primaryContainer
-        else -> MaterialTheme.colorScheme.surfaceContainer
-    }
-    val contentColor = when {
-        isDone -> semanticColors.onPassContainer
-        isPriority -> MaterialTheme.colorScheme.onPrimaryContainer
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val secondaryContentColor = contentColor.copy(alpha = 0.78f)
-    val neutralBadgeContainer = contentColor.copy(alpha = 0.12f)
 
     val today = LocalDate.now()
     val isUrgent = !isDone && !task.dueDate.isAfter(today)
@@ -105,8 +92,8 @@ fun TaskItem(
                 onLongClickLabel = "Editar o eliminar tarea"
             ),
         shape = MaterialTheme.shapes.large,
-        color = containerColor,
-        contentColor = contentColor
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Box {
             Column(
@@ -122,8 +109,8 @@ fun TaskItem(
                             .padding(end = 8.dp)
                             .weight(1f, fill = false),
                         shape = MaterialTheme.shapes.extraSmall,
-                        color = neutralBadgeContainer,
-                        contentColor = contentColor
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -134,31 +121,24 @@ fun TaskItem(
                                 imageVector = Icons.Rounded.Book,
                                 contentDescription = null,
                                 modifier = Modifier.size(14.dp),
-                                tint = contentColor
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = course.name.ifBlank { "Materia" },
                                 style = MaterialTheme.typography.labelSmall,
-                                color = contentColor,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-
-
                     }
-                    TaskMetaBadge(
-                        icon = Icons.Rounded.DateRange,
-                        text = "Semana ${task.week}",
-                        containerColor = neutralBadgeContainer,
-                        contentColor = contentColor
-                    )
+                    TaskStatusBadge(status = task.status)
                 }
 
                 Text(
                     text = task.title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = contentColor,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -167,7 +147,7 @@ fun TaskItem(
                     Text(
                         text = task.description,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = secondaryContentColor,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -180,21 +160,26 @@ fun TaskItem(
                     itemVerticalAlignment = Alignment.CenterVertically
                 ) {
                     TaskMetaBadge(
+                        icon = Icons.Rounded.DateRange,
+                        text = "Semana ${task.week}",
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    TaskMetaBadge(
                         icon = Icons.Rounded.CalendarToday,
                         text = dueDateText,
                         containerColor = if (isUrgent) {
                             MaterialTheme.colorScheme.errorContainer
                         } else {
-                            neutralBadgeContainer
+                            MaterialTheme.colorScheme.surfaceContainerHighest
                         },
                         contentColor = if (isUrgent) {
                             MaterialTheme.colorScheme.onErrorContainer
                         } else {
-                            contentColor
+                            MaterialTheme.colorScheme.onSurfaceVariant
                         }
                     )
-
-
 
                     if (isPriority) {
                         TaskMetaBadge(
@@ -210,7 +195,7 @@ fun TaskItem(
                             imageVector = Icons.Rounded.AttachFile,
                             contentDescription = "Tiene archivo adjunto",
                             modifier = Modifier.size(18.dp),
-                            tint = secondaryContentColor
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

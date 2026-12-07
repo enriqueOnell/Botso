@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.onell.botso.domain.model.Grade
+import com.onell.botso.domain.model.PASSING_SCORE
 import com.onell.botso.ui.components.common.BotsoConfirmDeleteDialog
 import com.onell.botso.ui.theme.BotsoTheme
 import com.onell.botso.ui.theme.LocalBotsoColors
@@ -56,16 +57,21 @@ fun GradeItem(
 
     val semanticColors = LocalBotsoColors.current
     val isPassing = grade.score >= PASSING_SCORE
-    val scoreColor = if (isPassing) {
+    val scoreContainerColor = if (isPassing) {
+        semanticColors.passContainer
+    } else {
+        MaterialTheme.colorScheme.errorContainer
+    }
+    val scoreContentColor = if (isPassing) {
         semanticColors.onPassContainer
     } else {
-        MaterialTheme.colorScheme.error
+        MaterialTheme.colorScheme.onErrorContainer
     }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Row(
@@ -75,20 +81,15 @@ fun GradeItem(
         ) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = grade.name,
-                        modifier = Modifier.weight(1f, fill = false),
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                Text(
+                    text = grade.name,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
 
                 Text(
                     text = "Corte ${grade.termId}",
@@ -97,11 +98,19 @@ fun GradeItem(
                 )
             }
 
-            Text(
-                text = String.format(Locale.US, "%.1f", grade.score),
-                style = MaterialTheme.typography.headlineSmall,
-                color = scoreColor
-            )
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = scoreContainerColor,
+                contentColor = scoreContentColor
+            ) {
+                Text(
+                    text = String.format(Locale.US, "%.1f", grade.score),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = scoreContentColor,
+                    maxLines = 1
+                )
+            }
 
             Box {
                 IconButton(onClick = { showMenu = true }) {

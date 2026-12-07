@@ -59,11 +59,18 @@ fun PendingTasksCard(count: Int, modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.headlineMedium,
                     maxLines = 2
                 )
-                Text(
-                    text = count.toString(),
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.displayLarge
-                )
+                Surface(
+                    shape = MaterialShapes.Pill.toShape(),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.primary
+                ) {
+                    Text(
+                        text = count.toString(),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.displayLarge
+                    )
+                }
             }
         }
     }

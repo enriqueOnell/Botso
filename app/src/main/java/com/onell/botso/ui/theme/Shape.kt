@@ -8,11 +8,11 @@ import androidx.compose.ui.unit.dp
  * Escala de formas (Shapes) para Botso siguiendo el sistema Expressive Academic Canvas.
  * Determina el radio de curvatura (`RoundedCornerShape`) de los componentes de la interfaz:
  *
- * - `extraSmall` (12.dp): Badges de materia/estado (`PriorityTaskItem`, `TaskStatusBadge`, `GradeItem`) y etiquetas compactas.
- * - `small` (16.dp): Campos del editor de notas (`GradeInputField`), tarjetas internas (`SemesterCourseItem`, `TaskItem`) y píldoras informativas.
- * - `medium` (24.dp): Diálogos (`BotsoConfirmDeleteDialog`), elementos internos de Ajustes (`SettingsThemeModeItem`, `SettingsToggleItem`, `SettingsAboutItem`) y botones del FAB en `BotsoMainApp`.
- * - `large` (32.dp): Tarjetas de sección (`TodayClassSectionCard`, `PendingTasksCard`, `TaskFilterSectionCard`, `SemesterSectionCard`, `CourseSummarySectionCard`), tarjetas destacadas y hojas inferiores (`BotsoBottomSheet`).
- * - `extraLarge` (40.dp): Tarjetas destacadas y estados vacíos (`PriorityTaskItem`, `SectionEmptyState`).
+ * - `extraSmall` (12.dp): Badges y chips compactos (`PriorityTaskItem`, `TaskStatusBadge`, `TaskItem`, `SemesterSectionCard`) y etiquetas.
+ * - `small` (16.dp): Campos del editor de notas (`GradeInputField`), botones del teclado numérico (`NumericPad`, `PadButton`), chip de nota (`GradeItem`) y píldoras informativas.
+ * - `medium` (24.dp): Diálogos (`BotsoConfirmDeleteDialog`), botones, filas de Ajustes (`SettingsThemeModeItem`, `SettingsToggleItem`), chips de fecha (`PriorityTaskItem`) y bandeja de progreso (`CourseSummarySectionCard`).
+ * - `large` (32.dp): Tarjetas de sección (`TodayClassSectionCard`, `PendingTasksCard`, `TaskFilterSectionCard`, `SemesterSectionCard`, `GradesSectionCard`, `CourseSummarySectionCard`, `SettingsSectionCard`), tarjetas de ítem (`ClassItem`, `TaskItem`, `SemesterCourseItem`, `GradeItem`, `CourseGradeItem`, `SettingsAboutItem`) y hojas inferiores (`BotsoBottomSheet`).
+ * - `extraLarge` (40.dp): Ítem destacado (`PriorityTaskItem`) y estados vacíos (`SectionEmptyState`).
  */
 val BotsoShapes = Shapes(
     extraSmall = RoundedCornerShape(12.dp),

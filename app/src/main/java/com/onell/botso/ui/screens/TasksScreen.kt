@@ -140,7 +140,7 @@ fun TasksContent(
             Box(
                 modifier = modifier
                     .fillMaxSize()
-                    .padding(16.dp),
+                    .padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -171,7 +171,7 @@ fun TasksContent(
                 ),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                item(key = "task-filters") {
+                item(key = "task-filters", contentType = "Task Filters Section") {
                     TaskFilterSectionCard(
                         selectedStatus = selectedStatus,
                         taskCount = filteredTasks.size,
@@ -180,7 +180,7 @@ fun TasksContent(
                 }
 
                 if (filteredTasks.isEmpty()) {
-                    item(key = "task-empty-${selectedStatus.name}") {
+                    item(key = "task-empty-${selectedStatus.name}", contentType = "Task Empty State") {
                         SectionEmptyState(
                             title = selectedStatus.emptyTitle,
                             subtitle = selectedStatus.emptySubtitle,
@@ -190,7 +190,8 @@ fun TasksContent(
                 } else {
                     items(
                         items = filteredTasks,
-                        key = { it.task.id }
+                        key = { it.task.id },
+                        contentType = { "Task Item" }
                     ) { courseWithTask ->
                         TaskItem(
                             courseWithTask = courseWithTask,

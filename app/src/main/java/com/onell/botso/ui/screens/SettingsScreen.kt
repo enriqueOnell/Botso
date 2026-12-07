@@ -152,6 +152,8 @@ fun SettingsScreen(
                 showRationaleDialog = false
                 pendingToggle = null
             },
+            shape = MaterialTheme.shapes.medium,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = { Text("Activa las notificaciones") },
             text = {
                 Text(
@@ -185,6 +187,8 @@ fun SettingsScreen(
     if (showBlockedDialog) {
         AlertDialog(
             onDismissRequest = { showBlockedDialog = false },
+            shape = MaterialTheme.shapes.medium,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = { Text("Notificaciones bloqueadas") },
             text = {
                 Text(
@@ -236,7 +240,7 @@ fun SettingsContent(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item(key = "appearance") {
+        item(key = "appearance", contentType = "Settings Appearance Section") {
             SettingsSectionCard(
                 title = "Apariencia",
                 subtitle = "Color y tema de la aplicación",
@@ -261,7 +265,7 @@ fun SettingsContent(
             }
         }
 
-        item(key = "notifications") {
+        item(key = "notifications", contentType = "Settings Notifications Section") {
             SettingsSectionCard(
                 title = "Notificaciones",
                 subtitle = "Elige qué avisos quieres recibir",
@@ -299,13 +303,13 @@ fun SettingsContent(
             }
         }
 
-        item(key = "about") {
+        item(key = "about", contentType = "Settings About Section") {
             SettingsSectionCard(
                 title = "Acerca de",
                 subtitle = "Información de la aplicación",
                 icon = Icons.Rounded.Info,
-                iconContainerColor = MaterialTheme.colorScheme.primary,
-                iconContentColor = MaterialTheme.colorScheme.primaryContainer
+                iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                iconContentColor = MaterialTheme.colorScheme.primary
             ) {
                 SettingsAboutItem()
             }

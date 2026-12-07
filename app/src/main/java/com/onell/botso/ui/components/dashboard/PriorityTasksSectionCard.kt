@@ -45,7 +45,7 @@ fun PriorityTasksSectionCard(
         ) {
             Text(
                 text = "Tareas con Prioridad",
-                color = MaterialTheme.colorScheme.tertiary,
+                color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.headlineSmall,
             )
 

@@ -15,9 +15,9 @@ import androidx.compose.ui.unit.sp
  * - `displayMedium` / `displaySmall`: Horario de clase (`ClassItem`) y métricas numéricas principales (`CourseSummarySectionCard`, `CourseGradeItem`).
  * - `headlineLarge`: Título de la barra superior (`CenterAlignedTopAppBar` en `BotsoMainApp`) y fechas destacadas (`PriorityTaskItem`).
  * - `headlineMedium`: Título de la tarjeta héroe (`PendingTasksCard`).
- * - `headlineSmall`: Títulos de tarjetas de sección (`TodayClassSectionCard`, `TaskFilterSectionCard`, `SemesterSectionCard`, `GradesSectionCard`, `SectionEmptyState`).
- * - `titleLarge`: Títulos de ítems principales (materias, tareas, plataformas y filas de Ajustes).
- * - `titleMedium`: Subtítulos y títulos secundarios en barras y formularios.
+ * - `headlineSmall`: Títulos de tarjetas de sección (`TodayClassSectionCard`, `TaskFilterSectionCard`, `SemesterSectionCard`, `GradesSectionCard`, `SettingsSectionCard`), título de diálogo y `SectionEmptyState`.
+ * - `titleLarge`: Títulos de ítems principales (materias, tareas, notas y plataformas).
+ * - `titleMedium`: Subtítulos, filas compactas de Ajustes (`SettingsToggleItem`, `SettingsThemeModeItem`) y formularios.
  * - `bodyLarge`: Texto principal de párrafos, mensajes de estado y campos de formulario.
  * - `bodyMedium`: Descripciones, metadatos, profesor/aula y listas secundarias.
  * - `labelLarge`: Texto en botones de acción y teclado numérico (`NumericPad`).

@@ -60,10 +60,10 @@ fun TaskFilterSectionCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Filtrar tareas",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Toca una tarea para avanzar de estado.",
                         style = MaterialTheme.typography.bodyMedium,

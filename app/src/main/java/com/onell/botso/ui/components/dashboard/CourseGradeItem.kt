@@ -18,13 +18,12 @@ import androidx.compose.ui.unit.dp
 import com.onell.botso.domain.model.Course
 import com.onell.botso.domain.model.CourseWithGrades
 import com.onell.botso.domain.model.Grade
+import com.onell.botso.domain.model.PASSING_SCORE
 import com.onell.botso.ui.theme.BotsoSemanticColors
 import com.onell.botso.ui.theme.BotsoTheme
 import com.onell.botso.ui.theme.LocalBotsoColors
 import java.lang.String.format
 import java.util.Locale
-
-private const val PASSING_SCORE = 3.0
 
 /**
  * Fila resumen de una materia con su promedio.
@@ -40,17 +39,23 @@ fun CourseGradeItem(
 ) {
     val isPassing = courseWithGrades.averageGrade >= PASSING_SCORE
 
+    val scoreContainerColor = if (isPassing) {
+        botsoColors.passContainer
+    } else {
+        MaterialTheme.colorScheme.errorContainer
+    }
+
     val scoreContentColor = if (isPassing) {
         botsoColors.onPassContainer
     } else {
-        MaterialTheme.colorScheme.error
+        MaterialTheme.colorScheme.onErrorContainer
     }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Column(
             modifier = Modifier
@@ -83,13 +88,19 @@ fun CourseGradeItem(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.BottomEnd
             ) {
-                Text(
-                    text = format(Locale.US, "%.2f", courseWithGrades.averageGrade),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                    color = scoreContentColor,
-                    style = MaterialTheme.typography.displaySmall,
-                    maxLines = 1
-                )
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = scoreContainerColor,
+                    contentColor = scoreContentColor
+                ) {
+                    Text(
+                        text = format(Locale.US, "%.2f", courseWithGrades.averageGrade),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        color = scoreContentColor,
+                        style = MaterialTheme.typography.displaySmall,
+                        maxLines = 1
+                    )
+                }
             }
         }
     }

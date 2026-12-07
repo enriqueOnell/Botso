@@ -82,7 +82,7 @@ fun NumericPad(
                     modifier = Modifier
                         .weight(1f)
                         .height(54.dp),
-                    shapes = ButtonDefaults.shapes(),
+                    shape = MaterialTheme.shapes.small,
                     contentPadding = PaddingValues(horizontal = 8.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -110,7 +110,7 @@ fun NumericPad(
                 modifier = Modifier
                     .weight(1f)
                     .height(54.dp),
-                shapes = ButtonDefaults.shapes(),
+                shape = MaterialTheme.shapes.small,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant

@@ -121,7 +121,7 @@ fun SemestersContent(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 if (uiState.semesterWithCourses.isEmpty()) {
-                    item(key = "semesters-empty") {
+                    item(key = "semesters-empty", contentType = "Semesters Empty State") {
                         SectionEmptyState(
                             title = "Sin semestres registrados",
                             subtitle = "Crea tu primer semestre con el botón + para organizar tus materias.",
@@ -131,7 +131,8 @@ fun SemestersContent(
                 } else {
                     items(
                         items = uiState.semesterWithCourses,
-                        key = { it.semester.id }
+                        key = { it.semester.id },
+                        contentType = { "Semester Section" }
                     ) { semesterData ->
                         SemesterSectionCard(
                             semesterData = semesterData,

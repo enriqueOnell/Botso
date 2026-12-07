@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -292,7 +293,7 @@ fun AddEditTaskDialog(
                     onClick = { showDatePicker = false },
                     shape = MaterialTheme.shapes.medium
                 ) {
-                    Text("OK")
+                    Text("Aceptar")
                 }
             },
             dismissButton = {
@@ -303,7 +304,10 @@ fun AddEditTaskDialog(
                     Text("Cancelar")
                 }
             },
-            shape = MaterialTheme.shapes.medium
+            shape = MaterialTheme.shapes.medium,
+            colors = DatePickerDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            )
         ) {
             DatePicker(state = datePickerState)
         }

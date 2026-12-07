@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,7 +36,8 @@ import java.time.format.DateTimeFormatter
 /**
  * Tarjeta de una clase del día.
  * Presenta el horario en jerarquía tipográfica grande arriba, seguido del nombre
- * de la materia y dos filas apiladas de ancho completo para profesor y ubicación/modalidad.
+ * de la materia y dos filas apiladas de ancho completo: el profesor en tono
+ * neutro y la ubicación/modalidad con el acento primario.
  */
 @Composable
 fun ClassItem(
@@ -49,7 +51,7 @@ fun ClassItem(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Column(
             modifier = Modifier
@@ -97,6 +99,18 @@ fun ClassItem(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            if (sessionWithCourse.course.professor.isNotBlank()) {
+                ClassInfoRowPill(
+                    icon = Icons.Outlined.Person,
+                    contentDescription = "Profesor",
+                    text = sessionWithCourse.course.professor,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
             ClassInfoRowPill(
                 icon = if (isRemote) Icons.Outlined.Computer else Icons.Outlined.LocationOn,
                 contentDescription = "Ubicación",
@@ -112,12 +126,14 @@ private fun ClassInfoRowPill(
     icon: ImageVector,
     contentDescription: String,
     text: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.primary,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        color = containerColor,
+        contentColor = contentColor,
         shape = MaterialTheme.shapes.small
     ) {
         Row(
@@ -131,12 +147,12 @@ private fun ClassInfoRowPill(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onPrimary
+                tint = contentColor
             )
             Text(
                 text = text,
                 style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = contentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

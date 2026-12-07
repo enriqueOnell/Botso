@@ -6,6 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -143,7 +144,7 @@ fun AddEditSemesterDialog(
                     onClick = { showStartDatePicker = false },
                     shape = MaterialTheme.shapes.medium
                 ) {
-                    Text("OK")
+                    Text("Aceptar")
                 }
             },
             dismissButton = {
@@ -154,7 +155,10 @@ fun AddEditSemesterDialog(
                     Text("Cancelar")
                 }
             },
-            shape = MaterialTheme.shapes.medium
+            shape = MaterialTheme.shapes.medium,
+            colors = DatePickerDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            )
         ) {
             DatePicker(state = startDatePickerState)
         }
@@ -167,7 +171,7 @@ fun AddEditSemesterDialog(
                     onClick = { showEndDatePicker = false },
                     shape = MaterialTheme.shapes.medium
                 ) {
-                    Text("OK")
+                    Text("Aceptar")
                 }
             },
             dismissButton = {
@@ -178,7 +182,10 @@ fun AddEditSemesterDialog(
                     Text("Cancelar")
                 }
             },
-            shape = MaterialTheme.shapes.medium
+            shape = MaterialTheme.shapes.medium,
+            colors = DatePickerDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            )
         ) {
             DatePicker(state = endDatePickerState)
         }

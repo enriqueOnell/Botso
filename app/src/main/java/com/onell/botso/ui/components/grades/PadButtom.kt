@@ -26,7 +26,7 @@ fun PadButton(
     Button(
         onClick = onClick,
         modifier = modifier.height(54.dp),
-        shapes = ButtonDefaults.shapes(),
+        shape = MaterialTheme.shapes.small,
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = MaterialTheme.colorScheme.onSurface
