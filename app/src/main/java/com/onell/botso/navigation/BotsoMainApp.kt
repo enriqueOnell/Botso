@@ -50,8 +50,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.onell.botso.domain.model.Course
+import com.onell.botso.domain.model.ClassSession
 import com.onell.botso.domain.model.CourseWithSession
+import com.onell.botso.domain.model.CourseWithSessions
 import com.onell.botso.domain.model.Semester
 import com.onell.botso.domain.model.Task
 import com.onell.botso.domain.model.TaskStatus
@@ -64,6 +65,7 @@ import com.onell.botso.ui.screens.DashboardScreen
 import com.onell.botso.ui.screens.SemestersScreen
 import com.onell.botso.ui.screens.SettingsScreen
 import com.onell.botso.ui.screens.TasksScreen
+import com.onell.botso.ui.uistate.SemestersUiState
 import com.onell.botso.ui.uistate.TasksUiState
 import com.onell.botso.ui.viewmodel.SemestersViewModel
 import com.onell.botso.ui.viewmodel.TasksViewModel
@@ -102,8 +104,8 @@ fun BotsoMainApp(
     var showSemesterDialog by remember { mutableStateOf(false) }
     var showAddCourseDialogForSemesterId by remember { mutableStateOf<String?>(null) }
     var semesterToEdit by remember { mutableStateOf<Semester?>(null) }
-    var courseWithSessionToEdit by remember { mutableStateOf<CourseWithSession?>(null) }
-    var courseToDelete by remember { mutableStateOf<Course?>(null) }
+    var courseWithSessionsToEdit by remember { mutableStateOf<CourseWithSessions?>(null) }
+    var courseToDelete by remember { mutableStateOf<CourseWithSessions?>(null) }
     var semesterToDelete by remember { mutableStateOf<Semester?>(null) }
 
     val courses = (taskUiState as? TasksUiState.Success)?.courses ?: emptyList()
@@ -371,10 +373,12 @@ fun BotsoMainApp(
                         showAddCourseDialogForSemesterId = semesterId
                     },
                     onEditSemesterClick = { semester -> semesterToEdit = semester },
-                    onEditCourseClick = { courseSession ->
-                        courseWithSessionToEdit = courseSession
+                    onEditCourseClick = { courseWithSessions ->
+                        courseWithSessionsToEdit = courseWithSessions
                     },
-                    onDeleteCourseClick = { course -> courseToDelete = course },
+                    onDeleteCourseClick = { courseWithSessions ->
+                        courseToDelete = courseWithSessions
+                    },
                     onDeleteSemesterClick = { semester -> semesterToDelete = semester }
                 )
             }
@@ -440,31 +444,44 @@ fun BotsoMainApp(
         showAddCourseDialogForSemesterId?.let { semesterId ->
             AddEditCourseDialog(
                 semesterId = semesterId,
+                otherCourseSessions = otherSessionsFor(
+                    uiState = semesterUiState,
+                    semesterId = semesterId,
+                    excludingCourseId = null
+                ),
                 onDismiss = { showAddCourseDialogForSemesterId = null },
-                onConfirm = { newCourse, newSession ->
-                    semesterViewModel.addCourse(newCourse, newSession)
+                onConfirm = { newCourse, newSessions ->
+                    semesterViewModel.saveCourse(newCourse, newSessions)
                     showAddCourseDialogForSemesterId = null
                 }
             )
         }
 
-        courseWithSessionToEdit?.let { courseWithSession ->
+        courseWithSessionsToEdit?.let { courseWithSessions ->
             AddEditCourseDialog(
-                courseWithSession = courseWithSession,
-                onDismiss = { courseWithSessionToEdit = null },
-                onConfirm = { updatedCourse, updatedSession ->
-                    semesterViewModel.updateCourse(updatedCourse, updatedSession)
-                    courseWithSessionToEdit = null
+                courseWithSessions = courseWithSessions,
+                otherCourseSessions = otherSessionsFor(
+                    uiState = semesterUiState,
+                    semesterId = courseWithSessions.course.semesterId,
+                    excludingCourseId = courseWithSessions.course.id
+                ),
+                onDismiss = { courseWithSessionsToEdit = null },
+                onConfirm = { updatedCourse, updatedSessions ->
+                    semesterViewModel.saveCourse(updatedCourse, updatedSessions)
+                    courseWithSessionsToEdit = null
                 }
             )
         }
 
-        courseToDelete?.let { course ->
+        courseToDelete?.let { courseWithSessions ->
             BotsoConfirmDeleteDialog(
                 title = "Eliminar materia",
-                message = "¿Seguro que quieres eliminar \"${course.name}\"? Esta acción no se puede deshacer.",
+                message = "¿Seguro que quieres eliminar \"${courseWithSessions.course.name}\"? Esta acción no se puede deshacer.",
                 onConfirm = {
-                    semesterViewModel.deleteCourse(course)
+                    semesterViewModel.deleteCourse(
+                        course = courseWithSessions.course,
+                        sessions = courseWithSessions.sessions
+                    )
                     courseToDelete = null
                 },
                 onDismiss = { courseToDelete = null }
@@ -476,11 +493,50 @@ fun BotsoMainApp(
                 title = "Eliminar semestre",
                 message = "¿Seguro que quieres eliminar \"${semester.name}\"? Esta acción no se puede deshacer.",
                 onConfirm = {
-                    semesterViewModel.deleteSemester(semester)
+                    semesterViewModel.deleteSemester(
+                        semester = semester,
+                        sessions = sessionsForSemester(
+                            uiState = semesterUiState,
+                            semesterId = semester.id
+                        )
+                    )
                     semesterToDelete = null
                 },
                 onDismiss = { semesterToDelete = null }
             )
         }
     }
+}
+
+private fun otherSessionsFor(
+    uiState: SemestersUiState,
+    semesterId: String,
+    excludingCourseId: String?
+): List<CourseWithSession> {
+    val success = uiState as? SemestersUiState.Success ?: return emptyList()
+    return success.semesterWithCourses
+        .firstOrNull { it.semester.id == semesterId }
+        ?.courses
+        ?.filter { it.course.id != excludingCourseId }
+        ?.flatMap { courseWithSessions ->
+            courseWithSessions.sessions.map { session ->
+                CourseWithSession(
+                    course = courseWithSessions.course,
+                    session = session
+                )
+            }
+        }
+        ?: emptyList()
+}
+
+private fun sessionsForSemester(
+    uiState: SemestersUiState,
+    semesterId: String
+): List<ClassSession> {
+    val success = uiState as? SemestersUiState.Success ?: return emptyList()
+    return success.semesterWithCourses
+        .firstOrNull { it.semester.id == semesterId }
+        ?.courses
+        ?.flatMap { it.sessions }
+        ?: emptyList()
 }

@@ -2,20 +2,19 @@ package com.onell.botso.domain.usecase.settigns
 
 import com.onell.botso.domain.repository.ClassAlarmScheduler
 import com.onell.botso.domain.repository.SettingsRepository
+import com.onell.botso.domain.scheduling.ClassReminderTimeCalculator
 import com.onell.botso.domain.usecase.semester.GetSemestersWithCoursesUseCase
 import kotlinx.coroutines.flow.first
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.temporal.TemporalAdjusters
 import javax.inject.Inject
 
 /**
  * Caso de uso: activar/desactivar recordatorios de clase.
  *
- * Persiste la preferencia y, al activar, recorre todos los horarios del usuario
- * para programar una alarma 30 minutos antes de la próxima ocurrencia de cada
- * clase (si la hora ya pasó hoy, se programa para la semana siguiente). Al
- * desactivar, cancela las alarmas por id de curso.
+ * Persiste la preferencia y, al activar, recorre todas las sesiones de todas las
+ * materias para programar una alarma 30 minutos antes de la próxima ocurrencia
+ * de cada una (si la hora ya pasó hoy, se programa para la semana siguiente).
+ * Al desactivar, cancela las alarmas por id de sesión y limpia las alarmas
+ * legacy identificadas por id de curso.
  */
 class ToggleClassNotificationsUseCase @Inject constructor(
     private val repository: SettingsRepository,
@@ -25,42 +24,39 @@ class ToggleClassNotificationsUseCase @Inject constructor(
     suspend operator fun invoke(isEnabled: Boolean) {
         repository.toggleClassNotifications(isEnabled)
 
-        val semesters = getSemestersWithCoursesUseCase().first()
-        val allCoursesWithSessions = semesters.flatMap { it.courses }
-
-        val currentTimeMillis = System.currentTimeMillis()
-        val today = LocalDate.now()
+        val sessionRows = getSemestersWithCoursesUseCase().first()
+            .flatMap { semester -> semester.courses }
+            .flatMap { courseWithSessions ->
+                courseWithSessions.sessions.map { session ->
+                    courseWithSessions.course to session
+                }
+            }
 
         if (isEnabled) {
-            allCoursesWithSessions.forEach { clase ->
-                val targetDayOfWeek = java.time.DayOfWeek.of(clase.session.dayOfWeek)
-                val targetDate = today.with(TemporalAdjusters.nextOrSame(targetDayOfWeek))
+            sessionRows.groupBy { it.first.id }.forEach { (courseId, courseRows) ->
+                // Limpieza de la alarma legacy identificada por id de curso.
+                runCatching { alarmScheduler.cancelClassReminder(courseId) }
 
-                val triggerTimeInMillis = targetDate
-                    .atTime(clase.session.startTime)
-                    .atZone(ZoneId.systemDefault())
-                    .toInstant()
-                    .toEpochMilli()
-
-                val finalTriggerTime = if (triggerTimeInMillis <= currentTimeMillis) {
-                    targetDate.plusWeeks(1)
-                        .atTime(clase.session.startTime)
-                        .atZone(ZoneId.systemDefault())
-                        .toInstant()
-                        .toEpochMilli()
-                } else {
-                    triggerTimeInMillis
+                courseRows.forEach { (course, session) ->
+                    val triggerTimeInMillis = ClassReminderTimeCalculator.nextOccurrenceMillis(
+                        dayOfWeek = session.dayOfWeek,
+                        startTime = session.startTime
+                    )
+                    runCatching {
+                        alarmScheduler.scheduleClassReminder(
+                            sessionId = session.id,
+                            className = course.name,
+                            triggerTimeInMillis = triggerTimeInMillis
+                        )
+                    }
                 }
-
-                alarmScheduler.scheduleClassReminder(
-                    classId = clase.course.id,
-                    className = clase.course.name,
-                    triggerTimeInMillis = finalTriggerTime
-                )
             }
         } else {
-            allCoursesWithSessions.forEach { clase ->
-                alarmScheduler.cancelClassReminder(clase.course.id)
+            sessionRows.forEach { (_, session) ->
+                runCatching { alarmScheduler.cancelClassReminder(session.id) }
+            }
+            sessionRows.map { it.first.id }.distinct().forEach { courseId ->
+                runCatching { alarmScheduler.cancelClassReminder(courseId) }
             }
         }
     }

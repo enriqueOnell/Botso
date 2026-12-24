@@ -10,7 +10,7 @@ import com.onell.botso.data.local.entity.SemesterEntity
 import com.onell.botso.data.local.entity.SemesterWithCourseEntity
 import com.onell.botso.data.local.entity.TaskEntity
 import com.onell.botso.domain.model.ClassSession
-import com.onell.botso.domain.model.CourseWithSession
+import com.onell.botso.domain.model.CourseWithSessions
 import com.onell.botso.domain.model.CourseWithTask
 import com.onell.botso.domain.model.Course
 import com.onell.botso.domain.model.CourseWithGrades
@@ -29,9 +29,6 @@ import java.util.UUID
  * Convierten entidades (`*Entity`, fechas/horas como texto) a modelos de dominio
  * (`LocalDate`, `LocalTime`, enums) y viceversa. Mantener esta traducción aquí
  * evita que el dominio conozca detalles de Room.
- *
- * Nota: cuando un curso no tiene sesiones registradas se genera una sesión por
- * defecto (lunes 08:00-10:00) para que la UI siempre tenga algo que mostrar.
  */
 fun ClassSessionEntity.toDomain(): ClassSession {
     return ClassSession(
@@ -146,31 +143,7 @@ fun Task.toEntity(): TaskEntity{
 fun SemesterWithCourseEntity.toDomain(): SemesterWithCourse {
     return SemesterWithCourse(
         semester = this.semester.toDomain(),
-        courses = this.courses.flatMap { courseEntityWithSessions ->
-            if (courseEntityWithSessions.sessions.isEmpty()) {
-                listOf(
-                    CourseWithSession(
-                        course = courseEntityWithSessions.course.toDomain(),
-                        session = ClassSession(
-                            id = "",
-                            courseId = courseEntityWithSessions.course.id,
-                            dayOfWeek = 1,
-                            startTime = LocalTime.of(8, 0),
-                            endTime = LocalTime.of(10, 0),
-                            room = "",
-                            isRemote = false
-                        )
-                    )
-                )
-            } else {
-                courseEntityWithSessions.sessions.map { sessionEntity ->
-                    CourseWithSession(
-                        course = courseEntityWithSessions.course.toDomain(),
-                        session = sessionEntity.toDomain()
-                    )
-                }
-            }
-        }
+        courses = this.courses.map { it.toDomain() }
     )
 }
 
@@ -183,30 +156,13 @@ fun CourseWithTaskEntity.toDomain(): List<CourseWithTask> {
     }
 }
 
-fun CourseWithSessionEntity.toDomain(): List<CourseWithSession> {
-    return if (this.sessions.isEmpty()) {
-        listOf(
-            CourseWithSession(
-                course = this.course.toDomain(),
-                session = ClassSession(
-                    id = "",
-                    courseId = this.course.id,
-                    dayOfWeek = 1,
-                    startTime = LocalTime.of(8, 0),
-                    endTime = LocalTime.of(10, 0),
-                    room = "",
-                    isRemote = false
-                )
-            )
-        )
-    } else {
-        this.sessions.map { sessionEntity ->
-            CourseWithSession(
-                course = this.course.toDomain(),
-                session = sessionEntity.toDomain()
-            )
-        }
-    }
+fun CourseWithSessionEntity.toDomain(): CourseWithSessions {
+    return CourseWithSessions(
+        course = this.course.toDomain(),
+        sessions = this.sessions
+            .map { it.toDomain() }
+            .sortedWith(compareBy({ it.dayOfWeek }, { it.startTime }))
+    )
 }
 
 fun CourseWithGradesEntity.toDomain(): CourseWithGrades {

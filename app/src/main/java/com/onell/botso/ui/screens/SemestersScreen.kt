@@ -21,8 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.onell.botso.domain.model.Course
-import com.onell.botso.domain.model.CourseWithSession
+import com.onell.botso.domain.model.CourseWithSessions
 import com.onell.botso.domain.model.Semester
 import com.onell.botso.domain.model.SemesterWithCourse
 import com.onell.botso.ui.components.dashboard.SectionEmptyState
@@ -47,8 +46,8 @@ fun SemestersScreen(
     onNavigateToCourseGrades: (String) -> Unit,
     onAddCourseClick: (String) -> Unit,
     onEditSemesterClick: (Semester) -> Unit,
-    onEditCourseClick: (CourseWithSession) -> Unit,
-    onDeleteCourseClick: (Course) -> Unit,
+    onEditCourseClick: (CourseWithSessions) -> Unit,
+    onDeleteCourseClick: (CourseWithSessions) -> Unit,
     onDeleteSemesterClick: (Semester) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -78,8 +77,8 @@ fun SemestersContent(
     onNavigateToCourseGrades: (String) -> Unit,
     onAddCourseClick: (String) -> Unit,
     onEditSemesterClick: (Semester) -> Unit,
-    onEditCourseClick: (CourseWithSession) -> Unit,
-    onDeleteCourseClick: (Course) -> Unit,
+    onEditCourseClick: (CourseWithSessions) -> Unit,
+    onDeleteCourseClick: (CourseWithSessions) -> Unit,
     onDeleteSemesterClick: (Semester) -> Unit,
     modifier: Modifier = Modifier
 ) {

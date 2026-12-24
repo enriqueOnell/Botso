@@ -5,16 +5,14 @@ import androidx.lifecycle.viewModelScope
 import com.onell.botso.domain.model.ClassSession
 import com.onell.botso.domain.model.Course
 import com.onell.botso.domain.model.Semester
-import com.onell.botso.domain.usecase.course.DeleteCourseUseCase
-import com.onell.botso.domain.usecase.course.InsertCourseUseCase
-import com.onell.botso.domain.usecase.course.UpdateCourseUseCase
-import com.onell.botso.domain.usecase.semester.DeleteSemesterUseCase
+import com.onell.botso.domain.usecase.course.DeleteCourseWithSessionsUseCase
+import com.onell.botso.domain.usecase.course.SaveCourseResult
+import com.onell.botso.domain.usecase.course.SaveCourseWithSessionsUseCase
+import com.onell.botso.domain.usecase.semester.DeleteSemesterWithSessionsUseCase
 import com.onell.botso.domain.usecase.semester.GetAllSemestersUseCase
 import com.onell.botso.domain.usecase.semester.GetSemestersWithCoursesUseCase
 import com.onell.botso.domain.usecase.semester.InsertSemesterUseCase
 import com.onell.botso.domain.usecase.semester.UpdateSemesterUseCase
-import com.onell.botso.domain.usecase.session.InsertClassSessionUseCase
-import com.onell.botso.domain.usecase.session.UpdateClassSessionUseCase
 import com.onell.botso.ui.uistate.SemestersUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +26,8 @@ import javax.inject.Inject
  * ViewModel de Semestres.
  *
  * Combina semestres y semestres-con-cursos en un `SemestersUiState.Success` y
- * ofrece operaciones CRUD de semestres, cursos y horarios.
+ * ofrece operaciones CRUD de semestres y materias (con 1–2 sesiones por
+ * materia) delegando la atomicidad y las alarmas en los casos de uso.
  */
 @HiltViewModel
 class SemestersViewModel @Inject constructor(
@@ -36,12 +35,9 @@ class SemestersViewModel @Inject constructor(
     private val getSemestersWithCoursesUseCase: GetSemestersWithCoursesUseCase,
     private val insertSemesterUseCase: InsertSemesterUseCase,
     private val updateSemesterUseCase: UpdateSemesterUseCase,
-    private val deleteSemesterUseCase: DeleteSemesterUseCase,
-    private val insertCourseUseCase: InsertCourseUseCase,
-    private val updateCourseUseCase: UpdateCourseUseCase,
-    private val deleteCourseUseCase: DeleteCourseUseCase,
-    private val insertClassSessionUseCase: InsertClassSessionUseCase,
-    private val updateClassSessionUseCase: UpdateClassSessionUseCase
+    private val saveCourseWithSessionsUseCase: SaveCourseWithSessionsUseCase,
+    private val deleteCourseWithSessionsUseCase: DeleteCourseWithSessionsUseCase,
+    private val deleteSemesterWithSessionsUseCase: DeleteSemesterWithSessionsUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<SemestersUiState>(SemestersUiState.Loading)
@@ -94,42 +90,40 @@ class SemestersViewModel @Inject constructor(
         }
     }
 
-    fun deleteSemester(semester: Semester) {
+    fun deleteSemester(semester: Semester, sessions: List<ClassSession>) {
         viewModelScope.launch {
             try {
-                deleteSemesterUseCase(semester)
+                deleteSemesterWithSessionsUseCase(semester, sessions)
             } catch (e: Exception) {
                 _uiState.value = SemestersUiState.Error("Error deleting semester: ${e.message}")
             }
         }
     }
 
-    fun addCourse(course: Course, session: ClassSession) {
+    fun saveCourse(course: Course, sessions: List<ClassSession>) {
         viewModelScope.launch {
             try {
-                insertCourseUseCase(course)
-                insertClassSessionUseCase(session)
+                when (val result = saveCourseWithSessionsUseCase(course, sessions)) {
+                    SaveCourseResult.Saved -> Unit
+                    SaveCourseResult.InvalidSessionCount ->
+                        _uiState.value = SemestersUiState.Error(
+                            "Cada materia debe tener entre 1 y 2 horarios."
+                        )
+                    is SaveCourseResult.InvalidSchedule ->
+                        _uiState.value = SemestersUiState.Error(
+                            "El horario tiene conflictos. Revísalo e inténtalo de nuevo."
+                        )
+                }
             } catch (e: Exception) {
-                _uiState.value = SemestersUiState.Error("Error adding course: ${e.message}")
+                _uiState.value = SemestersUiState.Error("Error saving course: ${e.message}")
             }
         }
     }
 
-    fun updateCourse(course: Course, session: ClassSession) {
+    fun deleteCourse(course: Course, sessions: List<ClassSession>) {
         viewModelScope.launch {
             try {
-                updateCourseUseCase(course)
-                updateClassSessionUseCase(session)
-            } catch (e: Exception) {
-                _uiState.value = SemestersUiState.Error("Error updating course: ${e.message}")
-            }
-        }
-    }
-
-    fun deleteCourse(course: Course) {
-        viewModelScope.launch {
-            try {
-                deleteCourseUseCase(course)
+                deleteCourseWithSessionsUseCase(course, sessions)
             } catch (e: Exception) {
                 _uiState.value = SemestersUiState.Error("Error deleting course: ${e.message}")
             }

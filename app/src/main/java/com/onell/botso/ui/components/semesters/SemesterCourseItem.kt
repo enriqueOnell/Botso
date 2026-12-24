@@ -2,7 +2,6 @@ package com.onell.botso.ui.components.semesters
 
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -43,40 +43,43 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.onell.botso.domain.model.ClassSession
 import com.onell.botso.domain.model.Course
-import com.onell.botso.domain.model.CourseWithSession
+import com.onell.botso.domain.model.CourseWithSessions
 import com.onell.botso.ui.theme.BotsoTheme
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+private val dayNames = listOf(
+    "Lunes",
+    "Martes",
+    "Miércoles",
+    "Jueves",
+    "Viernes",
+    "Sábado",
+    "Domingo"
+)
+
 /**
  * Tarjeta de una materia dentro de un semestre.
  *
- * Jerarquía: nombre de la materia, profesor y metadatos del horario (día, hora,
- * salón o modalidad remota). Un toque navega a las notas; la pulsación larga o
- * el menú de tres puntos permiten editar o eliminar la materia.
+ * Jerarquía: nombre de la materia, profesor y metadatos de sus 1–2 horarios
+ * (día, hora, salón o modalidad remota). Si la materia aún no tiene horarios se
+ * muestra el chip "Sin horario". Un toque navega a las notas; la pulsación
+ * larga o el menú de tres puntos permiten editar o eliminar la materia.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SemesterCourseItem(
-    courseWithSession: CourseWithSession,
+    courseWithSessions: CourseWithSessions,
     onClick: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val course = courseWithSession.course
-    val session = courseWithSession.session
+    val course = courseWithSessions.course
+    val sessions = courseWithSessions.sessions
     var showMenu by remember { mutableStateOf(false) }
 
     val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()) }
-    val dayName = remember(session.dayOfWeek) {
-        listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
-            .getOrElse(session.dayOfWeek - 1) { "" }
-    }
-    val timeRange = remember(session.startTime, session.endTime) {
-        "${session.startTime.format(timeFormatter)} – ${session.endTime.format(timeFormatter)}"
-    }
 
     Surface(
         modifier = modifier
@@ -183,24 +186,41 @@ fun SemesterCourseItem(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     itemVerticalAlignment = Alignment.CenterVertically
                 ) {
-                    CourseMetaBadge(
-                        icon = Icons.Rounded.Schedule,
-                        text = if (dayName.isNotEmpty()) "$dayName · $timeRange" else timeRange
-                    )
+                    if (sessions.isEmpty()) {
+                        CourseMetaBadge(
+                            icon = Icons.Rounded.Schedule,
+                            text = "Sin horario"
+                        )
+                    } else {
+                        sessions.forEach { session ->
+                            key(session.id) {
+                                val dayName = dayNames.getOrElse(session.dayOfWeek - 1) { "" }
+                                val timeRange = remember(session.startTime, session.endTime) {
+                                    "${session.startTime.format(timeFormatter)} – " +
+                                        "${session.endTime.format(timeFormatter)}"
+                                }
 
-                    if (session.isRemote) {
-                        CourseMetaBadge(
-                            icon = Icons.Rounded.Computer,
-                            text = "Remota",
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                    } else if (session.room.isNotBlank()) {
-                        CourseMetaBadge(
-                            icon = Icons.Rounded.LocationOn,
-                            text = session.room,
-                            textMaxLines = 1
-                        )
+                                CourseMetaBadge(
+                                    icon = Icons.Rounded.Schedule,
+                                    text = if (dayName.isNotEmpty()) "$dayName · $timeRange" else timeRange
+                                )
+
+                                if (session.isRemote) {
+                                    CourseMetaBadge(
+                                        icon = Icons.Rounded.Computer,
+                                        text = "Remota",
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                    )
+                                } else if (session.room.isNotBlank()) {
+                                    CourseMetaBadge(
+                                        icon = Icons.Rounded.LocationOn,
+                                        text = session.room,
+                                        textMaxLines = 1
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -265,14 +285,14 @@ private fun CourseMetaBadge(
     }
 }
 
-@Preview(name = "SemesterCourseItem Light", showBackground = true)
+@Preview(name = "SemesterCourseItem One Schedule Light", showBackground = true)
 @Preview(
-    name = "SemesterCourseItem Dark",
+    name = "SemesterCourseItem One Schedule Dark",
     showBackground = true,
     uiMode = Configuration.UI_MODE_NIGHT_YES
 )
 @Composable
-private fun SemesterCourseItemPreview() {
+private fun SemesterCourseItemOneSchedulePreview() {
     BotsoTheme {
         Surface(color = MaterialTheme.colorScheme.surface) {
             Column(
@@ -280,7 +300,7 @@ private fun SemesterCourseItemPreview() {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 SemesterCourseItem(
-                    courseWithSession = previewCourse(
+                    courseWithSessions = previewCourse(
                         id = "in-person",
                         name = "Bases de Datos",
                         professor = "Ing. Laura Restrepo",
@@ -290,12 +310,80 @@ private fun SemesterCourseItemPreview() {
                     onEdit = {},
                     onDelete = {}
                 )
+            }
+        }
+    }
+}
+
+@Preview(name = "SemesterCourseItem Two Schedules Light", showBackground = true)
+@Preview(
+    name = "SemesterCourseItem Two Schedules Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+private fun SemesterCourseItemTwoSchedulesPreview() {
+    BotsoTheme {
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 SemesterCourseItem(
-                    courseWithSession = previewCourse(
-                        id = "remote",
-                        name = "Calidad de Software",
+                    courseWithSessions = previewCourse(
+                        id = "calculus",
+                        name = "Cálculo Diferencial",
                         professor = "Mg. Andrés Molina",
-                        isRemote = true
+                        sessions = listOf(
+                            ClassSession(
+                                id = "session-calculus-1",
+                                courseId = "calculus",
+                                dayOfWeek = 1,
+                                startTime = LocalTime.of(8, 0),
+                                endTime = LocalTime.of(10, 0),
+                                room = "Bloque A · 201",
+                                isRemote = false
+                            ),
+                            ClassSession(
+                                id = "session-calculus-2",
+                                courseId = "calculus",
+                                dayOfWeek = 4,
+                                startTime = LocalTime.of(10, 0),
+                                endTime = LocalTime.of(12, 0),
+                                room = "",
+                                isRemote = true
+                            )
+                        )
+                    ),
+                    onClick = {},
+                    onEdit = {},
+                    onDelete = {}
+                )
+            }
+        }
+    }
+}
+
+@Preview(name = "SemesterCourseItem No Schedule Light", showBackground = true)
+@Preview(
+    name = "SemesterCourseItem No Schedule Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+private fun SemesterCourseItemNoSchedulePreview() {
+    BotsoTheme {
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                SemesterCourseItem(
+                    courseWithSessions = previewCourse(
+                        id = "seminar",
+                        name = "Seminario de Grado",
+                        professor = "PhD. Camila Duarte",
+                        sessions = emptyList()
                     ),
                     onClick = {},
                     onEdit = {},
@@ -312,20 +400,23 @@ internal fun previewCourse(
     professor: String,
     room: String = "",
     isRemote: Boolean = false,
-): CourseWithSession = CourseWithSession(
+    sessions: List<ClassSession>? = null,
+): CourseWithSessions = CourseWithSessions(
     course = Course(
         id = id,
         semesterId = "semester-preview",
         name = name,
         professor = professor
     ),
-    session = ClassSession(
-        id = "session-$id",
-        courseId = id,
-        dayOfWeek = 3,
-        startTime = LocalTime.of(10, 0),
-        endTime = LocalTime.of(12, 0),
-        room = room,
-        isRemote = isRemote
+    sessions = sessions ?: listOf(
+        ClassSession(
+            id = "session-$id",
+            courseId = id,
+            dayOfWeek = 3,
+            startTime = LocalTime.of(10, 0),
+            endTime = LocalTime.of(12, 0),
+            room = room,
+            isRemote = isRemote
+        )
     )
 )

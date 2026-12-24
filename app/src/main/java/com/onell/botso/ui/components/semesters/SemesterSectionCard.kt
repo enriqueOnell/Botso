@@ -40,8 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.onell.botso.domain.model.Course
-import com.onell.botso.domain.model.CourseWithSession
+import com.onell.botso.domain.model.CourseWithSessions
 import com.onell.botso.domain.model.Semester
 import com.onell.botso.domain.model.SemesterWithCourse
 import com.onell.botso.ui.components.dashboard.SectionEmptyState
@@ -57,15 +56,14 @@ import java.util.Locale
  * de materias; las acciones (añadir materia y menú de semestre) viven a la
  * derecha. La pulsación larga también abre el menú del semestre.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SemesterSectionCard(
     semesterData: SemesterWithCourse,
     onCourseClick: (String) -> Unit,
     onAddCourse: () -> Unit,
     onEditSemester: (Semester) -> Unit,
-    onEditCourse: (CourseWithSession) -> Unit,
-    onDeleteCourse: (Course) -> Unit,
+    onEditCourse: (CourseWithSessions) -> Unit,
+    onDeleteCourse: (CourseWithSessions) -> Unit,
     onDeleteSemester: (Semester) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -90,7 +88,7 @@ fun SemesterSectionCard(
                 onLongClickLabel = "Acciones del semestre"
             ),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Column(
@@ -156,7 +154,7 @@ fun SemesterSectionCard(
                         onClick = onAddCourse,
                         shape = MaterialTheme.shapes.medium,
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     ) {
@@ -222,13 +220,13 @@ fun SemesterSectionCard(
                 )
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    semesterData.courses.forEach { courseWithSession ->
-                        key(courseWithSession.course.id) {
+                    semesterData.courses.forEach { courseWithSessions ->
+                        key(courseWithSessions.course.id) {
                             SemesterCourseItem(
-                                courseWithSession = courseWithSession,
-                                onClick = { onCourseClick(courseWithSession.course.id) },
-                                onEdit = { onEditCourse(courseWithSession) },
-                                onDelete = { onDeleteCourse(courseWithSession.course) }
+                                courseWithSessions = courseWithSessions,
+                                onClick = { onCourseClick(courseWithSessions.course.id) },
+                                onEdit = { onEditCourse(courseWithSessions) },
+                                onDelete = { onDeleteCourse(courseWithSessions) }
                             )
                         }
                     }

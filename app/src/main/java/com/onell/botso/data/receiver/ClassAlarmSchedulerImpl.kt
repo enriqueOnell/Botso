@@ -14,15 +14,17 @@ import javax.inject.Inject
  *
  * Calcula la hora de aviso (30 minutos antes del inicio), usa alarmas exactas
  * cuando el sistema lo permite y cae a alarmas inexactas en Android 12+ si no
- * hay permiso. El `PendingIntent` se identifica con el hash del id del curso para
- * poder cancelarlo después.
+ * hay permiso. El `PendingIntent` se identifica con el hash del id de la
+ * **sesión** para que una materia con dos horarios tenga dos alarmas propias.
+ * Las llamadas a `AlarmManager` están aisladas con `runCatching` para que un
+ * permiso revocado nunca interrumpa el guardado de datos.
  */
 class ClassAlarmSchedulerImpl @Inject constructor(
     @ApplicationContext private val context: Context
 ) : ClassAlarmScheduler {
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-    override fun scheduleClassReminder(classId: String, className: String, triggerTimeInMillis: Long) {
+    override fun scheduleClassReminder(sessionId: String, className: String, triggerTimeInMillis: Long) {
         val thirtyMinutesInMillis = 30 * 60 * 1000L
         val alarmTime = triggerTimeInMillis - thirtyMinutesInMillis
 
@@ -30,48 +32,52 @@ class ClassAlarmSchedulerImpl @Inject constructor(
             return
         }
 
-        val intent = Intent(context, ClassAlarmReceiver::class.java).apply {
-            putExtra("EXTRA_CLASS_NAME", className)
-        }
+        runCatching {
+            val intent = Intent(context, ClassAlarmReceiver::class.java).apply {
+                putExtra("EXTRA_CLASS_NAME", className)
+            }
 
-        val pendingIntent = PendingIntent.getBroadcast(
-            context,
-            classId.hashCode(),
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+            val pendingIntent = PendingIntent.getBroadcast(
+                context,
+                sessionId.hashCode(),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (alarmManager.canScheduleExactAlarms()) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (alarmManager.canScheduleExactAlarms()) {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        alarmTime,
+                        pendingIntent
+                    )
+                } else {
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        alarmTime,
+                        pendingIntent
+                    )
+                }
+            } else {
                 alarmManager.setExactAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,
                     alarmTime,
                     pendingIntent
                 )
-            } else {
-                alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    alarmTime,
-                    pendingIntent
-                )
             }
-        } else {
-            alarmManager.setExactAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                alarmTime,
-                pendingIntent
-            )
         }
     }
 
-    override fun cancelClassReminder(classId: String) {
-        val intent = Intent(context, ClassAlarmReceiver::class.java)
-        val pendingIntent = PendingIntent.getBroadcast(
-            context,
-            classId.hashCode(),
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        alarmManager.cancel(pendingIntent)
+    override fun cancelClassReminder(sessionId: String) {
+        runCatching {
+            val intent = Intent(context, ClassAlarmReceiver::class.java)
+            val pendingIntent = PendingIntent.getBroadcast(
+                context,
+                sessionId.hashCode(),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            alarmManager.cancel(pendingIntent)
+        }
     }
 }

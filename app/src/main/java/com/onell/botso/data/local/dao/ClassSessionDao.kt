@@ -24,12 +24,21 @@ interface ClassSessionDao {
     @Query("SELECT * FROM class_sessions")
     fun getAllSessions(): Flow<List<ClassSessionEntity>>
 
+    @Query("SELECT * FROM class_sessions WHERE course_id = :courseId")
+    suspend fun getSessionsForCourseOnce(courseId: String): List<ClassSessionEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSession(session: ClassSessionEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSessions(sessions: List<ClassSessionEntity>)
 
     @Update
     suspend fun updateSession(session: ClassSessionEntity)
 
     @Delete
     suspend fun deleteSession(session: ClassSessionEntity)
+
+    @Query("DELETE FROM class_sessions WHERE id IN (:ids)")
+    suspend fun deleteSessionsByIds(ids: List<String>)
 }

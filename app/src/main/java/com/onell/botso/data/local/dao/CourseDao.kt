@@ -3,6 +3,7 @@ package com.onell.botso.data.local.dao
 import androidx.room.*
 import com.onell.botso.data.local.entity.CourseEntity
 import com.onell.botso.data.local.entity.CourseWithGradesEntity
+import com.onell.botso.data.local.entity.CourseWithSessionEntity
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -10,8 +11,8 @@ import kotlinx.coroutines.flow.Flow
  *
  * Permite consultar cursos por semestre, por id y todos los cursos, incluyendo la
  * consulta `@Transaction` que devuelve cada curso con sus notas
- * (`CourseWithGradesEntity`). Las escrituras usan `REPLACE` para simplificar el
- * upsert.
+ * (`CourseWithGradesEntity`) y la que devuelve cursos con sus sesiones. Las
+ * escrituras usan `@Upsert` para no disparar `CASCADE` sobre las sesiones.
  */
 @Dao
 interface CourseDao {
@@ -28,8 +29,15 @@ interface CourseDao {
     @Query("SELECT * FROM courses")
     fun getCoursesWithGrades(): Flow<List<CourseWithGradesEntity>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertCourse(course: CourseEntity)
+    @Query("SELECT * FROM courses WHERE id = :courseId")
+    suspend fun getCourseByIdOnce(courseId: String): CourseEntity?
+
+    @Transaction
+    @Query("SELECT * FROM courses WHERE semester_id = :semesterId")
+    suspend fun getCoursesWithSessionsOnce(semesterId: String): List<CourseWithSessionEntity>
+
+    @Upsert
+    suspend fun upsertCourse(course: CourseEntity)
 
     @Update
     suspend fun updateCourse(course: CourseEntity)
